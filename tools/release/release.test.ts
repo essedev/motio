@@ -2,13 +2,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+	GITHUB_REPOSITORY,
 	internalDependencies,
 	lockstepVersion,
 	publicPackages,
 	publishOrder,
+	RELEASE_WORKFLOW,
 	REPO,
 } from "./packages.ts";
 import { atLeast, ffmpegReleaseProblem, tarballProblems } from "./publish.ts";
+import { trustState } from "./trust.ts";
 
 const packages = publicPackages();
 const names = new Set(packages.map((pkg) => pkg.manifest.name));
@@ -149,4 +152,33 @@ it("publishes @motiojs/ffmpeg only once its FFmpeg release is published", () => 
 	expect(ffmpegReleaseProblem({ RELEASE_PUBLISHED: false, RELEASE_TAG: "ffmpeg-8.1.3-1" })).toMatch(
 		/publish the GitHub release ffmpeg-8\.1\.3-1.*update-manifest/,
 	);
+});
+
+describe("trustState", () => {
+	it("reads an empty list as no trusted publisher", () => {
+		expect(trustState(0, "[]\n")).toEqual({ kind: "none" });
+		expect(trustState(0, "")).toEqual({ kind: "none" });
+	});
+
+	it("recognises this repository's release workflow", () => {
+		const listed = JSON.stringify([
+			{ type: "github", repository: GITHUB_REPOSITORY, file: RELEASE_WORKFLOW },
+		]);
+		expect(trustState(0, listed)).toEqual({ kind: "trusted" });
+	});
+
+	it("reports another publisher as a conflict", () => {
+		const listed = JSON.stringify([{ type: "github", repository: "someone/else", file: "ci.yml" }]);
+		expect(trustState(0, listed).kind).toBe("conflict");
+	});
+
+	it("tells an expired two-factor window from other failures", () => {
+		const otp = JSON.stringify({
+			error: { code: "EOTP", summary: "This operation requires a one-time password." },
+		});
+		expect(trustState(1, otp)).toEqual({ kind: "otp" });
+		const denied = JSON.stringify({ error: { code: "E403", summary: "Forbidden" } });
+		expect(trustState(1, denied)).toEqual({ kind: "error", detail: denied });
+		expect(trustState(1, "")).toEqual({ kind: "error", detail: "npm exited with 1" });
+	});
 });
