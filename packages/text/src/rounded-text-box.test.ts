@@ -21,13 +21,32 @@ type Case = {
 };
 const cases = (oracle.cases as Case[]).map((c) => ({ ...c, input: decode(c.input) }));
 
+// On the architecture the fixtures were recorded on (arm64) the path strings are identical. On
+// x64, V8's Math functions round some results differently, for Remotion's package and for Motio's
+// alike (D-094): there numbers in the string may differ by M1's 1e-9 (relative from 1 up,
+// absolute below), every other token still exactly.
+const RECORDED_ARCH = "arm64";
+const sameNumber = (a: string, b: string): boolean => {
+	const x = Number(a);
+	const y = Number(b);
+	if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+	return Math.abs(x - y) / Math.max(1, Math.abs(y)) <= 1e-9;
+};
+const samePath = (got: string, expected: string | undefined): boolean => {
+	if (got === expected) return true;
+	if (expected === undefined || process.arch === RECORDED_ARCH) return false;
+	const a = got.split(" ");
+	const e = expected.split(" ");
+	return a.length === e.length && a.every((t, i) => t === e[i] || sameNumber(t, e[i] as string));
+};
+
 describe("createRoundedTextBox() against the published @remotion/rounded-text-box", () => {
 	it(`returns the same path string for all ${cases.length} recorded inputs`, () => {
 		let mismatches = 0;
 		let first = "";
 		for (const c of cases) {
 			const got = createRoundedTextBox(c.input as never).d;
-			if (got !== c.out?.d) {
+			if (!samePath(got, c.out?.d)) {
 				mismatches++;
 				first ||= `${JSON.stringify(c.input)}\n  got      ${got}\n  expected ${c.out?.d}`;
 			}

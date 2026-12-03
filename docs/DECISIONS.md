@@ -784,3 +784,12 @@ Done on 2026-12-03: the 37 packages are on npm at 0.1.0 (the last 11 waited a we
 - **A duty that follows**: the source must stay available as long as the binaries are, so a release is never deleted while a published `@motiojs/ffmpeg` points at it.
 
 Revisit: the SVT-AV1 patent licence next to GPL-3.0, if a lawyer reviews the setup; FFmpeg's configure accepts it without `--enable-nonfree`.
+
+## D-094 Oracle fixtures are bit-exact on arm64 and within M1's tolerance on x64 (2026-12-03)
+
+The release workflow ran the unit tests on GitHub's x64 runners for the first time and found two things. The CLI's tests run FFmpeg from `PATH`, and the runner has none: the workflow now installs Ubuntu's FFmpeg. And the oracle tests of `@motiojs/paths` and of `createRoundedTextBox` held floats to tolerance 0 against fixtures recorded on arm64, while on x64 some results differ in the last digits. Running the published `@remotion/paths` 4.0.545 and `@motiojs/paths` 0.1.0 side by side in Docker showed the cause is the platform: on x64 the two packages give the same results as each other, and so do they on arm64; only the architectures disagree, because V8's Math functions round some results differently. The worst difference measured on x64 is 2.6e-12 (a tangent), most are below 1.5e-14.
+
+So the tests stay bit-exact on arm64, the architecture the fixtures are recorded on, and use M1's float criterion (1e-9, relative from 1 up, absolute below) elsewhere; every non-numeric token and every structural difference stays exact everywhere. Other oracle suites already passed on x64.
+
+Revisit: record a second set of fixtures on x64 if a change ever needs to be bit-exact there too.
+

@@ -36,11 +36,15 @@ import {
 } from "./index.js";
 
 // Tolerances. Every function reproduces Remotion's arithmetic step by step,
-// so results are expected to be bit-identical (tolerance 0), with one
-// exception: cutPath finds the curve parameter of a cut by an iterative
-// search whose input differs from Remotion's in the last bit in rare cases,
-// measured at most 8e-15 relative; 1e-12 leaves room for that only.
-const EXACT = 0;
+// so on the architecture the fixtures were recorded on (arm64) results are
+// bit-identical (tolerance 0), with one exception: cutPath finds the curve
+// parameter of a cut by an iterative search whose input differs from
+// Remotion's in the last bit in rare cases, measured at most 8e-15 relative;
+// 1e-12 leaves room for that only. On x64, V8's Math functions round some
+// results differently, for Remotion's package and for Motio's alike (D-094):
+// there the tolerance is M1's 1e-9 relative, against a measured worst of 2.6e-12.
+const RECORDED_ARCH = "arm64";
+const EXACT = process.arch === RECORDED_ARCH ? 0 : 1e-9;
 const CUT_TOLERANCE = 1e-12;
 const FRACTIONS = [0, 0.001, 0.1, 0.25, 0.5, 0.75, 0.9, 0.999, 1, 1.01];
 // Scales recorded by the oracle for extendViewBox (3.14159 is a recorded
