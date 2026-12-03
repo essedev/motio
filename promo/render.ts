@@ -24,7 +24,7 @@ mkdirSync(out, { recursive: true });
 type Job =
 	| { kind: "still"; id: string; file: string; scale?: number }
 	| { kind: "video"; id: string; file: string }
-	| { kind: "gif"; id: string; file: string; scale?: number };
+	| { kind: "gif"; id: string; file: string };
 
 const JOBS: Job[] = [
 	{ kind: "still", id: "og-card", file: "og-card.png" },
@@ -34,15 +34,12 @@ const JOBS: Job[] = [
 	{ kind: "video", id: "teaser", file: "teaser.mp4" },
 	{ kind: "video", id: "teaser-vertical", file: "teaser-vertical.mp4" },
 	{ kind: "gif", id: "mark-loop", file: "mark-loop.gif" },
-	// The opening of the teaser for the README, small enough for GitHub to show it at once.
-	{ kind: "gif", id: "readme-loop", file: "readme-loop.gif", scale: 0.42 },
 ];
 
-/** Outputs the repository commits, from out/ to their places. */
+/** Stills the repository commits, from out/ to their places. */
 const PUBLISH: [from: string, to: string][] = [
 	["og-card.png", "website/public/og/motio-card.png"],
 	["readme-banner.png", "brand/motio-readme-banner.png"],
-	["readme-loop.gif", "brand/motio-readme-loop.gif"],
 ];
 
 const only = process.argv.slice(2);
@@ -68,10 +65,8 @@ for (const job of JOBS) {
 			composition,
 			codec: job.kind === "gif" ? "gif" : "h264",
 			outputLocation: output,
-			// 15 fps is plenty for a GIF and halves it.
-			...(job.kind === "gif"
-				? { everyNthFrame: 2, ...(job.scale ? { scale: job.scale } : {}) }
-				: { crf: 18 }),
+			// 15 fps is plenty for the logo loop and halves the GIF.
+			...(job.kind === "gif" ? { everyNthFrame: 2 } : { crf: 18 }),
 			onProgress: ({ progress }) =>
 				process.stderr.write(`\r${job.id}: ${Math.round(progress * 100)}%`),
 		});

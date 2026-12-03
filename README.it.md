@@ -4,7 +4,9 @@
 
 Video fatti con React. Motio rende un albero React fotogramma per fotogramma in un vero Chrome headless e lo codifica con FFmpeg. La sua API pubblica è compatibile con quella documentata di Remotion: un progetto esistente si porta cambiando gli import, oppure senza toccare niente grazie all'alias del bundler. Licenza Apache-2.0, gratuito per qualsiasi uso.
 
-![L'apertura del teaser di Motio, fatto con Motio: il marchio, "Make videos with React. Open source.", poi il codice di un componente accanto al video che produce.](brand/motio-readme-loop.gif)
+Il teaser di Motio, fatto con Motio stesso dal progetto [`promo/`](promo/) (attiva l'audio per la musica):
+
+https://github.com/user-attachments/assets/70a28c6e-986a-4945-8890-c1e9e84419c5
 
 > Stato: pre-alpha, in sviluppo. La versione 0.1 è su npm; l'API può ancora cambiare fra le versioni 0.x.
 
@@ -16,10 +18,6 @@ Video fatti con React. Motio rende un albero React fotogramma per fotogramma in 
 - **Pixel di Chrome**: CSS e layout non vengono reimplementati; se in Chrome si vede bene, il render è uguale.
 - **Determinismo verificato**: stesso progetto, stesse props e stesso fotogramma danno gli stessi pixel in qualsiasi ordine, controllato sugli hash dei fotogrammi decodificati.
 - **Pensato per gli agent**: ogni comando ha l'output `--json`, errori con codici stabili, still, contact sheet, controlli di sfarfallio e di determinismo.
-
-Il teaser completo, con la musica, fatto con Motio dal progetto [`promo/`](promo/):
-
-https://github.com/user-attachments/assets/70a28c6e-986a-4945-8890-c1e9e84419c5
 
 ## Per iniziare
 
