@@ -17,6 +17,10 @@ Video fatti con React. Motio rende un albero React fotogramma per fotogramma in 
 - **Determinismo verificato**: stesso progetto, stesse props e stesso fotogramma danno gli stessi pixel in qualsiasi ordine, controllato sugli hash dei fotogrammi decodificati.
 - **Pensato per gli agent**: ogni comando ha l'output `--json`, errori con codici stabili, still, contact sheet, controlli di sfarfallio e di determinismo.
 
+Il teaser completo, con la musica, fatto con Motio dal progetto [`promo/`](promo/):
+
+https://github.com/user-attachments/assets/70a28c6e-986a-4945-8890-c1e9e84419c5
+
 ## Per iniziare
 
 ```bash

@@ -17,6 +17,10 @@ Make videos with React. Motio renders a React tree frame by frame in a real head
 - **Deterministic by test**: the same project, props and frame give the same pixels in any order, checked on decoded frame hashes.
 - **Agent-first**: every command has `--json` output, errors with stable codes, stills, contact sheets, flicker and determinism checks.
 
+The full teaser, with its music, made with Motio from the [`promo/`](promo/) project:
+
+https://github.com/user-attachments/assets/70a28c6e-986a-4945-8890-c1e9e84419c5
+
 ## Getting started
 
 ```bash
