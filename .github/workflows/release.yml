@@ -48,6 +48,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The CLI's unit tests run FFmpeg from PATH, as a user's machine does; the runner has none.
+      - name: Install FFmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && ffmpeg -hide_banner -version | head -1
+
       - name: Lint, build, unit tests
         run: |
           pnpm lint
