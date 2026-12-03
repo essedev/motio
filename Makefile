@@ -6,7 +6,7 @@ help: ## Show this help
 install: ## Install dependencies
 	pnpm install
 
-# The packages are not on npm yet: these create and refresh a project that installs them from
+# To try unreleased changes: these create and refresh a project that installs Motio from
 # tarballs packed from this clone (tools/try/try.ts).
 try: ## Create a project from this clone: make try DIR=../my-video [TEMPLATE=basic|blank|captions]
 	@test -n "$(DIR)" || { echo "Usage: make try DIR=../my-video [TEMPLATE=basic|blank|captions]"; exit 2; }

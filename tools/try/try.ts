@@ -1,4 +1,4 @@
-// `make try`: creates a Motio project from this clone, before the packages are on npm. It packs
+// `make try`: creates a Motio project from this clone, to try changes not released yet. It packs
 // every published workspace package with `pnpm pack` (which applies each package's `files` list
 // and rewrites `workspace:` ranges, as publishing does), copies the tarballs into the project and
 // points the project at them through pnpm overrides, then runs the clone's `motio init`. The
@@ -84,9 +84,9 @@ async function pack(project: string): Promise<Record<string, string>> {
 /** A pnpm-workspace.yaml that makes the project its own workspace and maps Motio to the tarballs. */
 function workspaceFile(overrides: Record<string, string>): string {
 	return [
-		"# Written by `make try` in the Motio repository: the Motio packages are not on npm yet, so",
-		"# they install from the tarballs in .motio/tarballs. Once they are published, delete this",
-		"# file and .motio/, then run the install again.",
+		"# Written by `make try` in the Motio repository: Motio installs from the tarballs in",
+		"# .motio/tarballs, packed from the clone. To use the released packages instead, delete this",
+		"# file and .motio/, set the @motiojs/* versions in package.json, then run the install again.",
 		"overrides:",
 		...Object.entries(overrides).map(([name, spec]) => `  "${name}": "${spec}"`),
 		"",

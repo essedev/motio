@@ -1,5 +1,5 @@
 // M6: every starter of `motio init` installs, type-checks, renders a still and a video, and
-// previews with `motio dev`, with no edits. The Motio packages are not on npm, so the test packs
+// previews with `motio dev`, with no edits. It checks the code in the workspace, not a release, so it packs
 // the workspace packages the projects need (`pnpm pack`, which applies each package's `files`
 // list and rewrites `workspace:` ranges, as publishing does) and points the project at the
 // tarballs through pnpm overrides. Everything runs through the project's own installed `motio`.
