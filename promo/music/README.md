@@ -45,6 +45,17 @@ FFmpeg 8.1 (`ebur128`, `astats`) on `teaser.wav`, from `analyze.ts`:
 - Low end for laptop and phone speakers: a fourth-order high-pass at 35 Hz and a 3 dB low shelf at 90 Hz on the master; below 60 Hz holds about a quarter of the energy in the groove sections (the kick). Above 6 kHz stays 22 dB or more under the total; the 2 to 6 kHz band rises from -33 dB in the filtered opening to -15 dB in the speed section, as the filter opens.
 - In the rendered teasers (`make promo`) the AAC track is the WAV with no offset (cross-correlation 1.000 around each accent), -16.0 LUFS and -1.0 dBTP after encoding, 21.8 s long like the video (654 frames); its onsets fall at frames 7.08, 359.56 and 567.56, while the incoming field covers 42% at frame 359 and 57% at frame 360 (567 and 568 for the end card).
 
+## Cue sheet
+
+`teaser-cues.json` says where the teaser's accents and cuts fall, for a soundtrack made with any tool: the frame rate, the length in frames, and each cue's frame, kind (`accent`, a moment the music must hit; `cut`, a change of scene) and label. A cut's frame is its half-cover moment, so it is fractional. `cues.ts` computes it from the timeline mirrored in `dsp.ts`, and the integration test fails when the file no longer matches, so a scene that changes length cannot leave a soundtrack behind in silence.
+
+```sh
+node promo/music/cues.ts                              # rewrite teaser-cues.json
+node promo/music/check-accents.ts <audio> [cues.json] # every accent within half a frame
+```
+
+`check-accents.ts` reads any audio FFmpeg decodes (WAV, FLAC), finds the strongest onset within 60 ms of each accent (the measure of `analyze.ts`) and exits with 1 when one falls further than half a frame. The integration test runs it on `teaser.wav`. A soundtrack composed on the cue sheet elsewhere, piezo's for instance, takes the same check before it replaces the generated one.
+
 ## Alternatives
 
 Kept to choose from by ear; none of them is used by the compositions. Generated files are ignored by git.

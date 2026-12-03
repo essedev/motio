@@ -9,6 +9,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spring } from "@motiojs/motio";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { accentOffsets, decode, toleranceMs } from "./music/check-accents.ts";
+import { CUES_FILE, teaserCues } from "./music/cues.ts";
 import * as music from "./music/dsp.ts";
 import { ensureTeaserMusic } from "./music/ensure.ts";
 import { CALM_SPRING } from "./src/brand/tokens.ts";
@@ -73,6 +75,21 @@ describe("promo", () => {
 			durationInFrames: music.TRANSITION_FRAMES,
 		});
 		expect(half).toBeCloseTo(0.5, 6);
+	});
+
+	it("exports the teaser's cue sheet as the timeline places its cuts", () => {
+		// A scene that changes length moves the cuts: the committed sheet must follow
+		// (node promo/music/cues.ts), or a soundtrack made on it lands its accents off the cuts.
+		expect(JSON.parse(readFileSync(CUES_FILE, "utf8"))).toEqual(teaserCues());
+	});
+
+	it("lands every accent of the cue sheet in the soundtrack, within half a frame", () => {
+		const sheet = teaserCues();
+		const accents = accentOffsets(decode(join(here, "music", "teaser.wav")), sheet);
+		expect(accents.map((a) => a.label)).toEqual(["mark", "speed", "end"]);
+		for (const a of accents) {
+			expect(Math.abs(a.offsetMs), a.label).toBeLessThanOrEqual(toleranceMs(sheet));
+		}
 	});
 
 	it("renders the same teaser frames in any order (check determinism)", () => {

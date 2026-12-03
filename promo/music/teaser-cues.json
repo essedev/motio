@@ -1,0 +1,41 @@
+{
+	"fps": 30,
+	"frames": 654,
+	"cues": [
+		{
+			"frame": 7,
+			"kind": "accent",
+			"label": "mark"
+		},
+		{
+			"frame": 47.503,
+			"kind": "cut",
+			"label": "pitch"
+		},
+		{
+			"frame": 106.503,
+			"kind": "cut",
+			"label": "code"
+		},
+		{
+			"frame": 240.503,
+			"kind": "cut",
+			"label": "reasons"
+		},
+		{
+			"frame": 359.503,
+			"kind": "accent",
+			"label": "speed"
+		},
+		{
+			"frame": 448.503,
+			"kind": "cut",
+			"label": "install"
+		},
+		{
+			"frame": 567.503,
+			"kind": "accent",
+			"label": "end"
+		}
+	]
+}
