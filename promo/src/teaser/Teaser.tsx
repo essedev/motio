@@ -30,6 +30,15 @@ const timing = springTiming({ config: CALM_SPRING, durationInFrames: TRANSITION_
 export const TEASER_FRAMES =
 	SCENES.reduce((sum, s) => sum + s.frames, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
 
+/** The frame where the transition into a scene starts: the teaser up to then is self-contained. */
+const framesBefore = (id: (typeof SCENES)[number]["id"]): number => {
+	const index = SCENES.findIndex((s) => s.id === id);
+	return SCENES.slice(0, index).reduce((sum, s) => sum + s.frames, 0) - index * TRANSITION_FRAMES;
+};
+
+/** The README's loop: intro, pitch and the code scene, cut before the next transition starts. */
+export const README_LOOP_FRAMES = framesBefore("reasons");
+
 /**
  * The teaser, wide or tall: the same scenes, each recomposed for the frame's shape, over the
  * synthesised soundtrack (promo/music, generated before bundling: see music/ensure.ts).

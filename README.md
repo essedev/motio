@@ -4,6 +4,8 @@
 
 Make videos with React. Motio renders a React tree frame by frame in a real headless Chrome and encodes it with FFmpeg. Its public API is compatible with Remotion's documented API, so existing projects can move over by changing imports, or with no change through the bundler alias. Apache-2.0, free for any use.
 
+![The opening of Motio's teaser, made with Motio: the mark, "Make videos with React. Open source.", then a component's code next to the video it renders.](brand/motio-readme-loop.gif)
+
 > Status: pre-alpha, under active development. Version 0.1 is on npm; the API can still change between 0.x versions.
 
 [Leggi in italiano](README.it.md)

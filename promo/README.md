@@ -8,7 +8,7 @@ pnpm --dir promo dev                        # the preview
 pnpm --dir promo render og-card teaser      # only some compositions
 ```
 
-`render.ts` uses the Node API (`@motiojs/bundler`, `@motiojs/renderer`): it makes sure the teaser's music exists (below), then one bundle, every output into `out/` (ignored by git), then copies the two stills the repository uses to their places. Videos and the other stills are never committed.
+`render.ts` uses the Node API (`@motiojs/bundler`, `@motiojs/renderer`): it makes sure the teaser's music exists (below), then one bundle, every output into `out/` (ignored by git), then copies the outputs the repository uses (two stills and the README's GIF) to their places. Videos and the other stills are never committed.
 
 | Composition | Size | Output | Used by |
 |---|---|---|---|
@@ -18,6 +18,7 @@ pnpm --dir promo render og-card teaser      # only some compositions
 | `teaser` | 1920x1080, 30 fps, 21.8 s, with music (AAC) | `out/teaser.mp4` | |
 | `teaser-vertical` | 1080x1920, the same scenes recomposed, the same music | `out/teaser-vertical.mp4` | |
 | `mark-loop` | 240x240, a loop of the mark | `out/mark-loop.gif` (15 fps) | |
+| `readme-loop` | the teaser's first 7.9 s (intro, pitch, code scene), rendered at 0.42x | `out/readme-loop.gif` (806x454, 15 fps) | `brand/motio-readme-loop.gif`, under the intro of both READMEs |
 | `og-card-animated` | 1200x630, 3 s | | the card's entrance, for the preview |
 
 ## Where things come from

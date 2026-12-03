@@ -5,7 +5,7 @@ import { MARK_LOOP_FRAMES, MarkLoop } from "./stills/MarkLoop";
 import { OgCard } from "./stills/OgCard";
 import { ReadmeBanner } from "./stills/ReadmeBanner";
 import { SquarePost } from "./stills/SquarePost";
-import { TEASER_FRAMES, Teaser } from "./teaser/Teaser";
+import { README_LOOP_FRAMES, TEASER_FRAMES, Teaser } from "./teaser/Teaser";
 
 /**
  * A still is the resting frame of a scene that plays in the teaser. A sequence that starts
@@ -56,6 +56,14 @@ export const Root = () => (
 				height={240}
 				fps={30}
 				durationInFrames={MARK_LOOP_FRAMES}
+			/>
+			<Composition
+				id="readme-loop"
+				component={Teaser}
+				width={1920}
+				height={1080}
+				fps={30}
+				durationInFrames={README_LOOP_FRAMES}
 			/>
 			<Composition
 				id="og-card-animated"

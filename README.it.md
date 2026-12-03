@@ -4,6 +4,8 @@
 
 Video fatti con React. Motio rende un albero React fotogramma per fotogramma in un vero Chrome headless e lo codifica con FFmpeg. La sua API pubblica è compatibile con quella documentata di Remotion: un progetto esistente si porta cambiando gli import, oppure senza toccare niente grazie all'alias del bundler. Licenza Apache-2.0, gratuito per qualsiasi uso.
 
+![L'apertura del teaser di Motio, fatto con Motio: il marchio, "Make videos with React. Open source.", poi il codice di un componente accanto al video che produce.](brand/motio-readme-loop.gif)
+
 > Stato: pre-alpha, in sviluppo. La versione 0.1 è su npm; l'API può ancora cambiare fra le versioni 0.x.
 
 [Read in English](README.md)
