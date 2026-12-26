@@ -1,6 +1,7 @@
 // Renders fixtures/media with the published Remotion and records, per composition, which source
 // frame every output frame shows (decoded frame stamps) and where audio clicks land. Public APIs
-// only (clean room). Run: pnpm record:media
+// only (clean room). Run: pnpm record:media, or pnpm record:media ov-late media-late to record
+// some compositions and keep the others as they are.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -54,8 +55,17 @@ const serveUrl = await bundle({
 	entryPoint: join(work, "src/index.ts"),
 	publicDir: join(work, "public"),
 });
-const comps = await getCompositions(serveUrl, { inputProps: {} });
-const result: Record<string, unknown> = { remotion: version, video: {}, audio: {} };
+const only = process.argv.slice(2);
+const outDir = join(fixture, "__golden__/remotion");
+const outFile = join(outDir, "media.json");
+const comps = (await getCompositions(serveUrl, { inputProps: {} })).filter(
+	({ id }) => only.length === 0 || only.includes(id),
+);
+const result: Record<string, unknown> =
+	only.length === 0
+		? { remotion: version, video: {}, audio: {} }
+		: (JSON.parse(readFileSync(outFile, "utf8")) as Record<string, unknown>);
+if (result.remotion !== version) throw new Error(`${outFile} was recorded with another Remotion`);
 
 for (const { id } of comps) {
 	const composition = await selectComposition({ serveUrl, id, inputProps: {} });
@@ -90,7 +100,6 @@ for (const { id } of comps) {
 	}
 	console.log(`${id} done`);
 }
-const outDir = join(fixture, "__golden__/remotion");
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "media.json"), `${JSON.stringify(result, null, "\t")}\n`);
+writeFileSync(outFile, `${JSON.stringify(result, null, "\t")}\n`);
 rmSync(work, { recursive: true, force: true });

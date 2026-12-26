@@ -158,6 +158,22 @@ export const Root: React.FC = () => (
 			defaultProps={{ src: "stamp-24.mp4" }}
 		/>
 		<Composition
+			id="ov-late"
+			component={Off}
+			fps={30}
+			durationInFrames={60}
+			{...size}
+			defaultProps={{ src: "stamp-30-late.mp4" }}
+		/>
+		<Composition
+			id="media-late"
+			component={Media}
+			fps={30}
+			durationInFrames={60}
+			{...size}
+			defaultProps={{ src: "stamp-30-late.mp4" }}
+		/>
+		<Composition
 			id="audio-offset"
 			component={Clicks}
 			fps={30}

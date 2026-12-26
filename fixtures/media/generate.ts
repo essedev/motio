@@ -81,6 +81,23 @@ video("stamp-30.mp4", "30", 120);
 video("stamp-60.mp4", "60", 240);
 video("stamp-5994.mp4", "60000/1001", 240);
 
+/**
+ * `source` again with a silent audio track that starts first, as in recordings from phones and
+ * cameras: frame 0 is shown from `delay` seconds.
+ */
+function lateVideo(name: string, source: string, delay: number) {
+	const r = spawnSync("ffmpeg", [
+		...["-y", "-loglevel", "error"],
+		...["-f", "lavfi", "-t", "4", "-i", "anullsrc=r=48000:cl=mono"],
+		...["-itsoffset", String(delay), "-i", join(pub, source)],
+		...["-map", "0:a", "-map", "1:v", "-c:v", "copy", "-c:a", "aac", "-b:a", "32k"],
+		...["-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact"],
+		join(pub, name),
+	]);
+	if (r.status !== 0) throw new Error(`ffmpeg failed for ${name}: ${r.stderr}`);
+}
+lateVideo("stamp-30-late.mp4", "stamp-30.mp4", 0.12);
+
 /** Writes 48 kHz mono 16-bit PCM samples as a WAV file. */
 function wav(name: string, samples: Int16Array) {
 	const rate = 48000;
