@@ -1,6 +1,7 @@
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { splitPngStream, stripColourChunks } from "./png-stream.js";
+import { ImageSplitter } from "./image-splitter.js";
+import { stripColourChunks } from "./png-colour.js";
 
 const chunk = (type: string, data: Buffer) => {
 	const head = Buffer.alloc(8);
@@ -45,7 +46,7 @@ describe("stripColourChunks", () => {
 		const plain = png([]);
 		expect(stripColourChunks(plain)).toBe(plain);
 		const stream = Buffer.concat([png([chunk("sRGB", Buffer.from([0]))]), plain]);
-		expect(splitPngStream(stream).map((f) => types(stripColourChunks(f)))).toEqual([
+		expect(new ImageSplitter("png").push(stream).map((f) => types(stripColourChunks(f)))).toEqual([
 			["IHDR", "IDAT", "IEND"],
 			["IHDR", "IDAT", "IEND"],
 		]);

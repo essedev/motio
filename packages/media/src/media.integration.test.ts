@@ -81,6 +81,8 @@ describe("video compositions show the exact source frames", () => {
 		"ov-rate2",
 		"ov-trim",
 		"media-24in30",
+		"ov-late",
+		"media-late",
 	];
 	for (const id of exact) {
 		it(`${id} equals Remotion's recording`, async () => {

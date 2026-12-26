@@ -1,6 +1,6 @@
 // Reproduces the source-frame sequences Remotion recorded for fixtures/media
 // (__golden__/remotion/media.json): selection rule plus exact extraction, decoded from the
-// frame stamps of the extracted PNGs.
+// frame stamps of the extracted images.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -32,15 +32,17 @@ const cases: {
 	{ id: "ov-60in30", src: "stamp-60.mp4", fps: 30, mode: "floor" },
 	{ id: "ov-rate2", src: "stamp-30.mp4", fps: 30, mode: "floor", playbackRate: 2 },
 	{ id: "ov-trim", src: "stamp-30.mp4", fps: 30, mode: "floor", trimBefore: 15, from: 10 },
+	{ id: "ov-late", src: "stamp-30-late.mp4", fps: 30, mode: "floor" },
+	{ id: "media-late", src: "stamp-30-late.mp4", fps: 30, mode: "floor" },
 	{ id: "html5-24in30", src: "stamp-24.mp4", fps: 30, mode: "nearest" },
 	{ id: "media-24in30", src: "stamp-24.mp4", fps: 30, mode: "floor" },
 ];
 
-function stampOf(png: Buffer): number | null {
+function stampOf(image: Buffer): number | null {
 	const r = spawnSync(
 		"ffmpeg",
 		["-loglevel", "error", "-i", "-", "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
-		{ input: png, maxBuffer: 1 << 26 },
+		{ input: image, maxBuffer: 1 << 26 },
 	);
 	const d = decodeFrameStamp(r.stdout, 480, 270, STAMP);
 	return d.ok ? d.frame : null;

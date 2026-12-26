@@ -5,13 +5,21 @@ import { networkInputArgs, type RunOptions, run } from "./run.js";
 export interface VideoInfo {
 	width: number;
 	height: number;
-	/** Presentation timestamps of every frame in seconds, from the stream start, ascending. */
+	/**
+	 * Presentation timestamps of every frame in seconds, ascending, on the timeline a player shows:
+	 * 0 is where the file starts, so in a file whose audio starts first the first one is above 0.
+	 */
 	timestamps: number[];
+	/** The file's own timestamp at 0 of `timestamps`. */
+	start: number;
+	/** What to add to an entry of `timestamps` for FFmpeg's `-ss`, which counts from the container's start. */
+	seekOffset: number;
 	/** Codec name as FFmpeg reports it, for example "h264" or "vp9". */
 	codec: string;
 }
 
 interface ProbeJson {
+	format?: { start_time?: string };
 	streams?: { width?: number; height?: number; start_time?: string; codec_name?: string }[];
 	packets?: { pts_time?: string }[];
 }
@@ -36,7 +44,7 @@ export async function probeVideo(
 				"-select_streams",
 				"v:0",
 				"-show_entries",
-				"stream=width,height,start_time,codec_name:packet=pts_time",
+				"stream=width,height,start_time,codec_name:packet=pts_time:format=start_time",
 				"-of",
 				"json",
 				src,
@@ -52,7 +60,11 @@ export async function probeVideo(
 	const stream = json.streams?.[0];
 	if (!stream?.width || !stream.height)
 		throw new VideoFramesError("E_VIDEO_PROBE", `${src} has no video stream`, { src });
-	const start = Number(stream.start_time ?? 0) || 0;
+	const streamStart = Number(stream.start_time ?? 0) || 0;
+	const formatStart = Number(json.format?.start_time ?? streamStart) || 0;
+	// Audio that starts below zero is encoder padding, which players skip: it does not move the
+	// start of the file.
+	const start = Math.min(streamStart, Math.max(formatStart, 0));
 	const timestamps = (json.packets ?? [])
 		.map((p) => Number(p.pts_time))
 		.filter((t) => Number.isFinite(t))
@@ -60,5 +72,12 @@ export async function probeVideo(
 		.sort((a, b) => a - b);
 	if (timestamps.length === 0)
 		throw new VideoFramesError("E_VIDEO_NO_FRAMES", `${src} has no frames`, { src });
-	return { width: stream.width, height: stream.height, timestamps, codec: stream.codec_name ?? "" };
+	return {
+		width: stream.width,
+		height: stream.height,
+		timestamps,
+		start,
+		seekOffset: start - formatStart,
+		codec: stream.codec_name ?? "",
+	};
 }

@@ -266,14 +266,15 @@ export async function startMediaServer(options: MediaServerOptions): Promise<Med
 			return;
 		}
 		const alpha = url.searchParams.get("alpha") === "1";
-		const png = await extractor.frame(input, index, { alpha });
+		const image = await extractor.frame(input, index, { alpha });
 		res.writeHead(200, {
-			"content-type": "image/png",
-			"content-length": png.length,
+			"content-type": alpha ? "image/png" : "image/bmp",
+			"content-length": image.length,
 			"access-control-allow-origin": "*",
-			"cache-control": "max-age=3600",
+			// Kept here, in memory: the browser would write megabytes per frame to its disk cache.
+			"cache-control": "no-store",
 		});
-		res.end(png);
+		res.end(image);
 	};
 
 	const server: Server = createServer((req, res) => {

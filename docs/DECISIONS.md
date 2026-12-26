@@ -793,3 +793,17 @@ So the tests stay bit-exact on arm64, the architecture the fixtures are recorded
 
 Revisit: record a second set of fixtures on x64 if a change ever needs to be bit-exact there too.
 
+## D-095 Embedded video is decoded forward by one FFmpeg per source, and time counts from the start of the file (2026-12-26)
+
+A render with an embedded 1080p video spent more CPU on extracting frames than on anything else: every 24 frames a new FFmpeg started, sought to the previous keyframe, decoded up to the batch and compressed each frame to PNG, and parallel pages asking for a clip's first frames in any order decoded the same batch two or three times. The cache held 256 frames whatever their size (1.6 GB of uncompressed 1080p, 6.4 GB of 4K).
+
+- **One process per source** (`FrameStream`): it starts 8 frames before the first one asked for, decodes forward, and is held back through its output pipe once it is 16 frames past the last request (fewer for large frames). It pays for its start and its seek once per clip. A jump back past the cache or more than 32 frames ahead starts another; one nobody asks for in 10 seconds is killed. If it fails after it worked (a connection it kept open), the frame is asked of a new one once.
+- **Uncompressed BMP for opaque frames**, PNG level 1 with alpha: compressing cost more than decoding, and Chrome reads a BMP from the same machine faster than it decodes a PNG (load and decode 15 ms against 18 ms per 1080p frame). They are served `no-store`, so Chrome does not write them to its disk cache.
+- **The cache is limited in bytes**: an eighth of the memory available to the process, between 256 MiB and 1 GiB.
+- **Frames are matched by timestamp** (FFmpeg's `showinfo`), not by counting: a frame that cannot be decoded shows the one before it, as in a player, and does not shift the ones after it.
+
+Measured on 120 frames of 1080p H.264 at concurrency 4 (M-series Mac, 10 cores, under load, so in CPU seconds): extraction from about 10 s to 2 s, the whole render from 28 to 22 s; what is left is Chrome's raster and capture and the encoder. The decoded output is identical to the previous one on H.264, HEVC 10-bit, 4:4:4 with odd sizes, and VP9 with and without alpha. Waiting for `img.decode()` was measured too and removing it changed nothing.
+
+**A bug found on the way.** Timestamps were counted from the start of the video stream, while FFmpeg's `-ss` counts from the start of the container: in a file whose audio starts first (common in recordings from phones and cameras) the wrong frame was extracted, 6 frames early at an offset of 0.2 s. Remotion counts from the start of the file and holds frame 0 until the video starts (recorded in `fixtures/media`, `ov-late` and `media-late`), as a player does; Motio now does the same. Audio that starts below zero is encoder padding and does not move the start.
+
+`make bench` has a third composition, `video`, whose source both sides share and the benchmark generates.
