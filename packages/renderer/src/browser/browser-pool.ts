@@ -145,10 +145,15 @@ export class BrowserPool {
  */
 export async function killBrowser(browser: Browser): Promise<void> {
 	const proc = browser.process();
+	let timer: ReturnType<typeof setTimeout> | undefined;
 	await Promise.race([
 		browser.close().catch(() => undefined),
-		new Promise((ok) => setTimeout(ok, 3_000)),
+		new Promise((ok) => {
+			timer = setTimeout(ok, 3_000);
+		}),
 	]);
+	// A pending timer would keep the host process open for the rest of the 3 s.
+	clearTimeout(timer);
 	if (proc && proc.exitCode === null && proc.signalCode === null) {
 		proc.kill("SIGKILL");
 		await new Promise<void>((ok) => {

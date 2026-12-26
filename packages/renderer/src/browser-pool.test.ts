@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import type { Browser } from "puppeteer-core";
-import { describe, expect, it } from "vitest";
-import { BrowserPool, defaultPagesPerBrowser } from "./browser/browser-pool.js";
+import { describe, expect, it, vi } from "vitest";
+import { BrowserPool, defaultPagesPerBrowser, killBrowser } from "./browser/browser-pool.js";
 import { resolvePagesPerBrowser } from "./options.js";
 
 /** A stand-in for a launched browser: `close()` disconnects it, `crash()` too. */
@@ -107,5 +107,18 @@ describe("BrowserPool", () => {
 		expect(launched).toHaveLength(1);
 		await pool.close();
 		await expect(pool.lease("k", 2, launch)).rejects.toThrow(/closed/);
+	});
+});
+
+describe("killBrowser", () => {
+	it("leaves no timer behind once the browser closed", async () => {
+		vi.useFakeTimers();
+		try {
+			await killBrowser(new FakeBrowser() as unknown as Browser);
+			// A pending timer kept every command open for 3 s after its result.
+			expect(vi.getTimerCount()).toBe(0);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
