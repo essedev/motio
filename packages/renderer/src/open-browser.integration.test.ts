@@ -11,7 +11,7 @@ import {
 	renderStill,
 	selectComposition,
 } from "./index.js";
-import { childPids, commandLine, fixturePageDir } from "./test-support/fixture-page.js";
+import { childProcesses, fixturePageDir } from "./test-support/fixture-page.js";
 import { stampMismatches } from "./test-support/video-checks.js";
 
 const serveUrl = fixturePageDir();
@@ -20,7 +20,9 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 /** Browser processes this test process started. */
 function browserPids(): number[] {
-	return childPids().filter((pid) => commandLine(pid).includes("chrome-headless-shell"));
+	return childProcesses()
+		.filter((p) => p.args.includes("chrome-headless-shell"))
+		.map((p) => p.pid);
 }
 
 /** Waits until no browser process of this test process is left. */

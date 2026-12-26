@@ -20,10 +20,10 @@ import {
 	stitchFramesToVideo,
 } from "./index.js";
 import {
-	childPids,
-	commandLine,
-	descendantPids,
+	childProcesses,
+	descendantProcesses,
 	fixturePageDir,
+	processTable,
 } from "./test-support/fixture-page.js";
 import { stampMismatches } from "./test-support/video-checks.js";
 
@@ -282,11 +282,12 @@ describe("renderMedia", () => {
 			recycleEveryNFrames: 25,
 			outputLocation: out,
 			onProgress: (p) => {
-				for (const pid of childPids()) {
-					if (!commandLine(pid).includes("chrome-headless-shell")) continue;
+				const table = processTable();
+				for (const { pid, args } of childProcesses(table)) {
+					if (!args.includes("chrome-headless-shell")) continue;
 					browsers.add(pid);
-					for (const child of descendantPids(pid)) {
-						if (commandLine(child).includes("--type=renderer")) renderers.add(child);
+					for (const child of descendantProcesses(pid, table)) {
+						if (child.args.includes("--type=renderer")) renderers.add(child.pid);
 					}
 					if (!killed && p.renderedFrames >= 60) {
 						killed = true;
@@ -327,15 +328,11 @@ describe("browser pool layout (D-042)", () => {
 			outputLocation: join(dir, "layout.mp4"),
 			...options,
 			onProgress: () => {
-				const running = childPids().filter((pid) =>
-					commandLine(pid).includes("chrome-headless-shell"),
-				);
+				const running = childProcesses().filter((p) => p.args.includes("chrome-headless-shell"));
 				peak = Math.max(peak, running.length);
 			},
 		});
-		expect(childPids().filter((pid) => commandLine(pid).includes("chrome-headless-shell"))).toEqual(
-			[],
-		);
+		expect(childProcesses().filter((p) => p.args.includes("chrome-headless-shell"))).toEqual([]);
 		return peak;
 	}
 

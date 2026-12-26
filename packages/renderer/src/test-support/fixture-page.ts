@@ -50,33 +50,50 @@ export function shuffle<T>(items: readonly T[], seed: number): T[] {
 	return a;
 }
 
-/** Process ids of the direct children of this process. */
-export function childPids(): number[] {
-	const r = spawnSync("pgrep", ["-P", String(process.pid)], { encoding: "utf8" });
-	return r.stdout
-		.split("\n")
-		.map((l) => Number(l.trim()))
-		.filter((n) => n > 0);
+/** A running process, from one reading of the process table. */
+export interface ProcessRow {
+	pid: number;
+	ppid: number;
+	/** The command line, not `comm`: Linux truncates `comm` to 15 characters. */
+	args: string;
 }
 
-/** Process ids of every descendant of `pid`, children first. */
-export function descendantPids(pid: number): number[] {
-	const out: number[] = [];
+/**
+ * Every running process. One `ps` for the whole table: asking per process (`pgrep -P`, 20 ms each
+ * on a busy machine) on every frame of a render took longer than the render.
+ */
+export function processTable(): ProcessRow[] {
+	const r = spawnSync("ps", ["-ww", "-A", "-o", "pid=,ppid=,args="], {
+		encoding: "utf8",
+		maxBuffer: 1 << 26,
+	});
+	return r.stdout.split("\n").flatMap((line) => {
+		const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);
+		if (!m || Number(m[1]) === r.pid) return [];
+		return [{ pid: Number(m[1]), ppid: Number(m[2]), args: m[3] as string }];
+	});
+}
+
+/** The direct children of this process. */
+export function childProcesses(table = processTable()): ProcessRow[] {
+	return table.filter((p) => p.ppid === process.pid);
+}
+
+/** Process ids of the direct children of this process. */
+export function childPids(): number[] {
+	return childProcesses().map((p) => p.pid);
+}
+
+/** Every descendant of `pid`, parents first. */
+export function descendantProcesses(pid: number, table = processTable()): ProcessRow[] {
+	const out: ProcessRow[] = [];
 	const queue = [pid];
 	for (let p = queue.shift(); p !== undefined; p = queue.shift()) {
-		const r = spawnSync("pgrep", ["-P", String(p)], { encoding: "utf8" });
-		for (const child of r.stdout.split("\n").map((l) => Number(l.trim()))) {
-			if (child > 0) {
-				out.push(child);
-				queue.push(child);
-			}
+		for (const row of table) {
+			if (row.ppid !== p) continue;
+			out.push(row);
+			queue.push(row.pid);
 		}
 	}
 	return out;
-}
-
-/** The command line of a process, or an empty string once it exited. */
-export function commandLine(pid: number): string {
-	// The command line, not `comm`: Linux truncates `comm` to 15 characters.
-	return spawnSync("ps", ["-o", "args=", "-p", String(pid)], { encoding: "utf8" }).stdout;
 }

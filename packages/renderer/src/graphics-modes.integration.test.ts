@@ -6,7 +6,7 @@ import { ensureBrowser } from "./browser/ensure.js";
 import type { CanvasMode, RasterMode } from "./browser/flags.js";
 import { type LaunchOptions, launchBrowser } from "./browser/launch.js";
 import { openBrowser, renderStill, selectComposition } from "./index.js";
-import { childPids, commandLine, fixturePageDir } from "./test-support/fixture-page.js";
+import { childProcesses, fixturePageDir } from "./test-support/fixture-page.js";
 
 const serveUrl = fixturePageDir();
 const opened: Array<{ close(options: { silent: boolean }): Promise<void> }> = [];
@@ -88,8 +88,8 @@ describe("what Chrome uses for each raster and canvas mode (software GL)", () =>
 describe("the options of a render reach the browser", () => {
 	/** Command lines of the browsers this process runs (the main process of each). */
 	const browserLines = () =>
-		childPids()
-			.map(commandLine)
+		childProcesses()
+			.map((p) => p.args)
 			.filter((line) => line.includes("chrome-headless-shell") && !line.includes("--type="));
 
 	async function renderTransparent(
