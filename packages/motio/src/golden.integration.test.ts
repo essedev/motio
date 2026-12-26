@@ -11,6 +11,7 @@ import { createBundle } from "@motiojs/bundler";
 import { getCompositions, renderStill, selectComposition } from "@motiojs/renderer";
 import { compareImages, decodeImage, describeBlock, MAX_BLOCK_DIFFERENCE } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 
 const FIXTURE = resolve(import.meta.dirname, "../../../fixtures/compositions");
 const GOLDEN = join(FIXTURE, "__golden__/remotion");
@@ -68,7 +69,7 @@ describe("compositions match Remotion's resolved metadata", () => {
 	});
 });
 
-describe("stills match Remotion's reference renders", () => {
+describe.skipIf(!ON_REFERENCE_PLATFORM)("stills match Remotion's reference renders", () => {
 	for (const [id, list] of Object.entries(frames)) {
 		it(`${id}: frames ${list.join(", ")}`, async () => {
 			const composition = await selectComposition({ serveUrl, id, inputProps: {} });
@@ -102,38 +103,41 @@ describe("stills match Remotion's reference renders", () => {
 	});
 });
 
-describe("JPEG stills (the default video capture) match Remotion's JPEG stills", () => {
-	const jpegScores: Array<{ ssim: number }> = [];
-	for (const [id, list] of Object.entries(frames)) {
-		it(`${id}: frames ${list.join(", ")}`, async () => {
-			const composition = await selectComposition({ serveUrl, id, inputProps: {} });
-			for (const frame of list) {
-				const { buffer } = await renderStill({
-					serveUrl,
-					composition,
-					frame,
-					imageFormat: "jpeg",
-					jpegQuality: 80,
-				});
-				if (!buffer) throw new Error("renderStill returned no buffer");
-				const ours = await decodeImage(buffer);
-				const ref = await decodeImage(
-					readFileSync(join(GOLDEN_JPEG, id, `${String(frame).padStart(4, "0")}.jpeg`)),
-				);
-				const { ssim: s, psnr: p, block } = compareImages("m1-jpeg", id, frame, ours, ref);
-				jpegScores.push({ ssim: s });
-				expect(s, `${id} frame ${frame} SSIM`).toBeGreaterThanOrEqual(WORST_SSIM);
-				expect(p, `${id} frame ${frame} PSNR`).toBeGreaterThanOrEqual(MIN_PSNR_DB);
-				expect(block.max, `${id} frame ${frame}: ${describeBlock(block)}`).toBeLessThanOrEqual(
-					MAX_BLOCK_DIFFERENCE,
-				);
-			}
-		});
-	}
+describe.skipIf(!ON_REFERENCE_PLATFORM)(
+	"JPEG stills (the default video capture) match Remotion's JPEG stills",
+	() => {
+		const jpegScores: Array<{ ssim: number }> = [];
+		for (const [id, list] of Object.entries(frames)) {
+			it(`${id}: frames ${list.join(", ")}`, async () => {
+				const composition = await selectComposition({ serveUrl, id, inputProps: {} });
+				for (const frame of list) {
+					const { buffer } = await renderStill({
+						serveUrl,
+						composition,
+						frame,
+						imageFormat: "jpeg",
+						jpegQuality: 80,
+					});
+					if (!buffer) throw new Error("renderStill returned no buffer");
+					const ours = await decodeImage(buffer);
+					const ref = await decodeImage(
+						readFileSync(join(GOLDEN_JPEG, id, `${String(frame).padStart(4, "0")}.jpeg`)),
+					);
+					const { ssim: s, psnr: p, block } = compareImages("m1-jpeg", id, frame, ours, ref);
+					jpegScores.push({ ssim: s });
+					expect(s, `${id} frame ${frame} SSIM`).toBeGreaterThanOrEqual(WORST_SSIM);
+					expect(p, `${id} frame ${frame} PSNR`).toBeGreaterThanOrEqual(MIN_PSNR_DB);
+					expect(block.max, `${id} frame ${frame}: ${describeBlock(block)}`).toBeLessThanOrEqual(
+						MAX_BLOCK_DIFFERENCE,
+					);
+				}
+			});
+		}
 
-	it("meets the mean SSIM threshold over every JPEG still", () => {
-		expect(jpegScores.length).toBeGreaterThan(0);
-		const mean = jpegScores.reduce((sum, s) => sum + s.ssim, 0) / jpegScores.length;
-		expect(mean).toBeGreaterThanOrEqual(MEAN_SSIM);
-	});
-});
+		it("meets the mean SSIM threshold over every JPEG still", () => {
+			expect(jpegScores.length).toBeGreaterThan(0);
+			const mean = jpegScores.reduce((sum, s) => sum + s.ssim, 0) / jpegScores.length;
+			expect(mean).toBeGreaterThanOrEqual(MEAN_SSIM);
+		});
+	},
+);

@@ -825,3 +825,11 @@ Revisit: contrast and size of text, once someone needs them.
 The pin moves to chrome-headless-shell 159.0.8154.112, the stable build; the archives of the four platforms were hashed when it was set. The reference stills stay as they are: Remotion 4.0.545 renders with its own Chrome 158, and a reference is what Remotion draws. The change was made alone and compared with the previous pin before anything else moved: 58 frames of `fixtures/compositions` and of `promo/` decode to the same pixels in both.
 
 A pinned browser that never moves keeps its security holes, so the pin follows the stable channel at every minor release of Motio. The way: change `pinned.ts` and `docker/Dockerfile`, render the same frames with both builds, then the whole integration suite. A difference that breaks a threshold is looked at, not absorbed by recording again.
+
+## D-098 Where the comparisons with Remotion run (2026-12-26)
+
+The references were recorded with the published Remotion on macOS (Apple silicon). The integration suite ran on Linux in CI for the first time, and 25 comparisons failed there: stills with text (30 to 39 dB, the glyphs are rasterised by another font library), three functions over decoded audio (1e-12 to 1e-10 apart), a font size 0.01 to 0.02 px off, and media functions whose FFmpeg is another version. These are differences between platforms, not between Motio and Remotion: Remotion on Linux would differ from the same references as much.
+
+Those comparisons run on the platform of the references only (`ON_REFERENCE_PLATFORM`, `packages/testing/src/reference.ts`), and `integration.yml` has a macOS job for them beside the Linux one. No threshold moved. Everything else runs on both: determinism, colour, frame stamps, media timing, and the stills without text (shapes, paths, noise, Rive, starbursts), which stay within the thresholds on Linux too.
+
+Not done: a second set of references recorded with Remotion in the pinned Linux image, which would check text there as well (BACKLOG).

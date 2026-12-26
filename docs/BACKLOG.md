@@ -10,3 +10,7 @@ Open work that is not in the roadmap, by area and in no order. A milestone picks
 ## Compatibility
 
 - **`motionBlur` on transitions.** The `motionBlur` prop of `<TransitionSeries.Transition>` is accepted with a warning and has no effect. Add it when a real project needs it (D-066).
+
+## Testing
+
+- **References recorded on Linux.** Stills with text are compared with Remotion on macOS only (D-098). Recording them with the pinned Remotion in the Linux image (`tools/oracle-render`) would cover the platform most render servers use.

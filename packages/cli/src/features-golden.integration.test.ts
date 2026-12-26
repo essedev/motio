@@ -21,6 +21,7 @@ import {
 	ssim,
 } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 
 const FIXTURE = resolve(import.meta.dirname, "../../../fixtures/features");
 const GOLDEN = join(FIXTURE, "__golden__/remotion");
@@ -48,41 +49,47 @@ for (const path of [
 ] as const) {
 	describe(`fixtures/features against Remotion's ${path.name} stills`, () => {
 		for (const [id, frames] of Object.entries(FRAMES)) {
-			it(`${id}: frames ${frames.join(", ")}`, async () => {
-				const composition = await selectComposition({ serveUrl, id, inputProps: {} });
-				const scores: ({ frame: number } & Comparison)[] = [];
-				for (const frame of frames) {
-					const { buffer } = await renderStill({
-						serveUrl,
-						composition,
-						frame,
-						imageFormat: path.format,
-						...(path.format === "jpeg" ? { jpegQuality: 80 } : {}),
-					});
-					if (!buffer) throw new Error(`no image for ${id} frame ${frame}`);
-					const ours = await decodeImage(buffer);
-					const ref = await decodeImage(
-						readFileSync(join(path.golden, id, `${String(frame).padStart(4, "0")}.${path.format}`)),
+			// The transitions show text, whose rasterisation depends on the platform.
+			it.skipIf(id === "transitions" && !ON_REFERENCE_PLATFORM)(
+				`${id}: frames ${frames.join(", ")}`,
+				async () => {
+					const composition = await selectComposition({ serveUrl, id, inputProps: {} });
+					const scores: ({ frame: number } & Comparison)[] = [];
+					for (const frame of frames) {
+						const { buffer } = await renderStill({
+							serveUrl,
+							composition,
+							frame,
+							imageFormat: path.format,
+							...(path.format === "jpeg" ? { jpegQuality: 80 } : {}),
+						});
+						if (!buffer) throw new Error(`no image for ${id} frame ${frame}`);
+						const ours = await decodeImage(buffer);
+						const ref = await decodeImage(
+							readFileSync(
+								join(path.golden, id, `${String(frame).padStart(4, "0")}.${path.format}`),
+							),
+						);
+						scores.push({ frame, ...compareImages(`features-${path.name}`, id, frame, ours, ref) });
+					}
+					console.log(
+						scores
+							.map(
+								(s) =>
+									`${path.name} ${id} ${s.frame}: SSIM ${s.ssim.toFixed(5)}, PSNR ${s.psnr.toFixed(2)} dB, ${describeBlock(s.block)}`,
+							)
+							.join("\n"),
 					);
-					scores.push({ frame, ...compareImages(`features-${path.name}`, id, frame, ours, ref) });
-				}
-				console.log(
-					scores
-						.map(
+					const mean = scores.reduce((sum, s) => sum + s.ssim, 0) / scores.length;
+					expect(mean).toBeGreaterThanOrEqual(MEAN_SSIM);
+					expect(
+						scores.filter(
 							(s) =>
-								`${path.name} ${id} ${s.frame}: SSIM ${s.ssim.toFixed(5)}, PSNR ${s.psnr.toFixed(2)} dB, ${describeBlock(s.block)}`,
-						)
-						.join("\n"),
-				);
-				const mean = scores.reduce((sum, s) => sum + s.ssim, 0) / scores.length;
-				expect(mean).toBeGreaterThanOrEqual(MEAN_SSIM);
-				expect(
-					scores.filter(
-						(s) =>
-							s.ssim < WORST_SSIM || s.psnr < MIN_PSNR_DB || s.block.max > MAX_BLOCK_DIFFERENCE,
-					),
-				).toEqual([]);
-			});
+								s.ssim < WORST_SSIM || s.psnr < MIN_PSNR_DB || s.block.max > MAX_BLOCK_DIFFERENCE,
+						),
+					).toEqual([]);
+				},
+			);
 		}
 	});
 }

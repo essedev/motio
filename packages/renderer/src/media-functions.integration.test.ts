@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 import { resolveRenderFfmpeg } from "./ffmpeg-resolve.js";
 import { extractAudio, getSilentParts, getVideoMetadata } from "./index.js";
 
@@ -111,7 +112,9 @@ describe("getSilentParts", () => {
 	};
 	const succeeded = oracle.getSilentParts.filter((c) => c.out);
 
-	it.each(succeeded.map((c) => [key(c.input), c] as const))(
+	// Both sides ran the same FFmpeg when this was recorded; another version decodes a few samples
+	// more or less.
+	it.skipIf(!ON_REFERENCE_PLATFORM).each(succeeded.map((c) => [key(c.input), c] as const))(
 		"%s: equal to Remotion",
 		async (name, recorded) => {
 			const got = await getSilentParts({ ...recorded.input, src: media(recorded.input.src) });
@@ -176,7 +179,9 @@ describe("getSilentParts", () => {
 describe("extractAudio", () => {
 	const copied = oracle.extractAudio.filter((c) => c.out);
 
-	it.each(copied.map((c) => [`${c.input.videoSource} to .${c.input.ext}`, c] as const))(
+	it
+		.skipIf(!ON_REFERENCE_PLATFORM)
+		.each(copied.map((c) => [`${c.input.videoSource} to .${c.input.ext}`, c] as const))(
 		"%s: the same stream as Remotion's",
 		async (_, recorded) => {
 			const audioOutput = join(dir, "out", `${recorded.input.videoSource}.${recorded.input.ext}`);

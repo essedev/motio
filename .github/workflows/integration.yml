@@ -1,5 +1,7 @@
-# The integration suite (real Chrome and FFmpeg) in the pinned Linux image, every night, by hand,
-# and when a pull request changes what it runs in. Too slow for every push: ci.yml renders there.
+# The integration suite (real Chrome and FFmpeg) in the pinned Linux image and on macOS, every
+# night, by hand, and when a pull request changes what it runs in. Too slow for every push: ci.yml
+# renders there. The comparisons with Remotion's stills that show text run on macOS only, where
+# the references were recorded (packages/testing/src/reference.ts).
 name: integration
 
 on:
@@ -30,10 +32,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t motio-env docker/
+      # --init: something must collect the processes a killed render leaves, or they stay as zombies.
       # The image runs as its own user, which must be able to write into the checkout.
       - run: sudo chown -R 1000:1000 .
       - name: Integration tests, shard ${{ matrix.shard }} of 4
         run: >
-          docker run --rm --shm-size=1g -e CI=true -v "$PWD:/work" -w /work motio-env bash -lc
+          docker run --rm --init --shm-size=1g -e CI=true -v "$PWD:/work" -w /work motio-env bash -lc
           'pnpm install --frozen-lockfile && pnpm build &&
           pnpm vitest run --project integration --shard=${{ matrix.shard }}/4'
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/motio/browsers
+          key: chrome-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/renderer/src/browser/pinned.ts') }}
+      - run: pnpm build
+      - run: pnpm vitest run --project integration --shard=${{ matrix.shard }}/4

@@ -10,6 +10,7 @@ import puppeteer, { type Browser } from "puppeteer-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type LoggedRequest, startFixtureServer } from "../../../fixtures/media-utils/server.ts";
 import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 
 const root = resolve(import.meta.dirname, "../../..");
 const fixtures = join(root, "fixtures/media-utils");
@@ -186,9 +187,14 @@ describe("media-utils against @remotion/media-utils 4.0.545 in the same browser"
 		expect(got.visualizeAudio.some((e) => (e.ok?.[0] ?? 0) > 0.01)).toBe(true);
 	});
 
-	it("getAudioData decodes bit-identically (SHA-256 of every channel) with the same metadata", () => {
-		expect(withFailuresChecked(got.getAudioData, golden.getAudioData)).toEqual(golden.getAudioData);
-	});
+	it.skipIf(!ON_REFERENCE_PLATFORM)(
+		"getAudioData decodes bit-identically (SHA-256 of every channel) with the same metadata",
+		() => {
+			expect(withFailuresChecked(got.getAudioData, golden.getAudioData)).toEqual(
+				golden.getAudioData,
+			);
+		},
+	);
 
 	it("getAudioData caches by src and sample rate, reports isRemote and forwards requestInit", () => {
 		expect(got.caching).toEqual(golden.caching);
@@ -208,20 +214,23 @@ describe("media-utils against @remotion/media-utils 4.0.545 in the same browser"
 		expect(worst).toBeLessThan(1e-12);
 	});
 
-	it("getWaveformPortion matches within 1e-15 (last-bit rounding)", () => {
-		golden.getWaveformPortion.forEach((e, i) => {
-			const g = got.getWaveformPortion[i] as typeof e;
-			expectClose(
-				{ ...e, ok: e.ok?.map((b) => b.amplitude) },
-				{ ...g, ok: g.ok?.map((b) => b.amplitude) },
-				1e-15,
-				0,
-			);
-			expect(g.ok?.map((b) => b.index)).toEqual(e.ok?.map((b) => b.index));
-		});
-	});
+	it.skipIf(!ON_REFERENCE_PLATFORM)(
+		"getWaveformPortion matches within 1e-15 (last-bit rounding)",
+		() => {
+			golden.getWaveformPortion.forEach((e, i) => {
+				const g = got.getWaveformPortion[i] as typeof e;
+				expectClose(
+					{ ...e, ok: e.ok?.map((b) => b.amplitude) },
+					{ ...g, ok: g.ok?.map((b) => b.amplitude) },
+					1e-15,
+					0,
+				);
+				expect(g.ok?.map((b) => b.index)).toEqual(e.ok?.map((b) => b.index));
+			});
+		},
+	);
 
-	it("visualizeAudioWaveform matches within 1e-15", () => {
+	it.skipIf(!ON_REFERENCE_PLATFORM)("visualizeAudioWaveform matches within 1e-15", () => {
 		golden.visualizeAudioWaveform.forEach((e, i) => {
 			expectClose(e, got.visualizeAudioWaveform[i] as Entry, 1e-15, 0);
 		});

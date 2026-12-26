@@ -7,6 +7,7 @@ import { build } from "esbuild";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 
 const root = resolve(import.meta.dirname, "../../..");
 const chrome = testChrome();
@@ -112,6 +113,7 @@ describe("layout-utils against @remotion/layout-utils 4.0.545 in the same browse
 		expect(got.fillTextBox.map((c) => c.steps.map((s) => s.ok))).toEqual(
 			golden.fillTextBox.map((c) => c.steps.map((s) => s.ok)),
 		));
-	it("fitTextOnNLines", () =>
-		expect(got.fitTextOnNLines.map((r) => r.ok)).toEqual(golden.fitTextOnNLines.map((r) => r.ok)));
+	it.skipIf(!ON_REFERENCE_PLATFORM)("fitTextOnNLines", () =>
+		expect(got.fitTextOnNLines.map((r) => r.ok)).toEqual(golden.fitTextOnNLines.map((r) => r.ok)),
+	);
 });

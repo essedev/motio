@@ -17,6 +17,7 @@ import {
 	MAX_BLOCK_DIFFERENCE,
 } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = resolve(here, "../../../fixtures/motion-blur-canvas");
@@ -77,35 +78,38 @@ afterAll(async () => {
 	}
 });
 
-describe("HtmlInCanvasMotionBlur matches Remotion's reference stills", () => {
-	it("every frame of frames.json", async () => {
-		for (const [id, list] of Object.entries(frames)) {
-			const composition = await selectComposition({ serveUrl, id, inputProps: {} });
-			for (const frame of list) {
-				// Remotion's setting when recording: gl swangle, hence the GPU raster.
-				const { buffer } = await renderStill({
-					serveUrl,
-					composition,
-					frame,
-					imageFormat: "png",
-					chromiumOptions: { gl: "swangle" },
-				});
-				if (!buffer) throw new Error("renderStill returned no buffer");
-				const ours = await decodeImage(buffer);
-				const ref = await decodeImage(
-					readFileSync(join(GOLDEN, id, `${String(frame).padStart(4, "0")}.png`)),
-				);
-				scores.push({ id, frame, ...compareImages("motion-blur-canvas", id, frame, ours, ref) });
+describe.skipIf(!ON_REFERENCE_PLATFORM)(
+	"HtmlInCanvasMotionBlur matches Remotion's reference stills",
+	() => {
+		it("every frame of frames.json", async () => {
+			for (const [id, list] of Object.entries(frames)) {
+				const composition = await selectComposition({ serveUrl, id, inputProps: {} });
+				for (const frame of list) {
+					// Remotion's setting when recording: gl swangle, hence the GPU raster.
+					const { buffer } = await renderStill({
+						serveUrl,
+						composition,
+						frame,
+						imageFormat: "png",
+						chromiumOptions: { gl: "swangle" },
+					});
+					if (!buffer) throw new Error("renderStill returned no buffer");
+					const ours = await decodeImage(buffer);
+					const ref = await decodeImage(
+						readFileSync(join(GOLDEN, id, `${String(frame).padStart(4, "0")}.png`)),
+					);
+					scores.push({ id, frame, ...compareImages("motion-blur-canvas", id, frame, ours, ref) });
+				}
 			}
-		}
-		const failing = scores.filter(
-			(s) => s.ssim < WORST_SSIM || s.psnr < MIN_PSNR_DB || s.block.max > MAX_BLOCK_DIFFERENCE,
-		);
-		expect(
-			failing,
-			"frames under the worst-frame SSIM or the PSNR threshold, or with a block over the block threshold",
-		).toEqual([]);
-		const mean = scores.reduce((sum, s) => sum + s.ssim, 0) / scores.length;
-		expect(mean).toBeGreaterThanOrEqual(MEAN_SSIM);
-	}, 180_000);
-});
+			const failing = scores.filter(
+				(s) => s.ssim < WORST_SSIM || s.psnr < MIN_PSNR_DB || s.block.max > MAX_BLOCK_DIFFERENCE,
+			);
+			expect(
+				failing,
+				"frames under the worst-frame SSIM or the PSNR threshold, or with a block over the block threshold",
+			).toEqual([]);
+			const mean = scores.reduce((sum, s) => sum + s.ssim, 0) / scores.length;
+			expect(mean).toBeGreaterThanOrEqual(MEAN_SSIM);
+		}, 180_000);
+	},
+);

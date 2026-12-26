@@ -3,6 +3,7 @@
 // public/ and the closest file name, an error thrown by a component mapped to its source line,
 // and the delayRender() handles a slow frame waits on. The project is written to a temporary
 // folder, bundled with @motiojs/bundler and rendered with @motiojs/renderer.
+import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -102,6 +103,9 @@ registerRoot(() => (
 `;
 
 let projectDir: string;
+/** The warning about case is for file systems that find Photo.PNG anyway; elsewhere it is a 404. */
+const CASE_INSENSITIVE = existsSync(join(publicSource, "PHOTO.PNG"));
+
 let serveUrl: string;
 let brokenFontUrl: string;
 
@@ -147,7 +151,10 @@ beforeAll(async () => {
 		join(projectDir, "package.json"),
 		'{ "name": "diagnostics", "type": "module" }\n',
 	);
-	await writeFile(join(projectDir, "src", "Root.tsx"), ROOT);
+	await writeFile(
+		join(projectDir, "src", "Root.tsx"),
+		CASE_INSENSITIVE ? ROOT : ROOT.replace("Photo.PNG", "photo.png"),
+	);
 	await writeFile(join(projectDir, "src", "index.ts"), INDEX);
 	await writeFile(join(projectDir, "src", "broken-font.tsx"), BROKEN_FONT);
 	await copyFile(join(publicSource, "photo.png"), join(projectDir, "public", "photo.png"));
@@ -191,7 +198,7 @@ describe("render diagnostics", () => {
 			expect.arrayContaining([
 				"W_FONT_FALLBACK",
 				"W_MATH_RANDOM",
-				"W_STATIC_FILE_CASE",
+				...(CASE_INSENSITIVE ? ["W_STATIC_FILE_CASE"] : []),
 				"W_TIMELINE_SHORT",
 			]),
 		);
@@ -205,9 +212,10 @@ describe("render diagnostics", () => {
 		expect(result.warnings.find((w) => w.code === "W_TIMELINE_SHORT")?.message).toContain(
 			"lasts 8 frames",
 		);
-		expect(result.warnings.find((w) => w.code === "W_STATIC_FILE_CASE")?.message).toContain(
-			'write staticFile("photo.png")',
-		);
+		if (CASE_INSENSITIVE)
+			expect(result.warnings.find((w) => w.code === "W_STATIC_FILE_CASE")?.message).toContain(
+				'write staticFile("photo.png")',
+			);
 	}, 120_000);
 
 	it("fails fast on a missing image, with the path in public/ and the closest name", async () => {

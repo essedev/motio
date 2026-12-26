@@ -17,6 +17,7 @@ import {
 	MAX_BLOCK_DIFFERENCE,
 } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ON_REFERENCE_PLATFORM } from "../../testing/src/reference.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = resolve(here, "../../../fixtures/features");
@@ -83,7 +84,7 @@ afterAll(async () => {
 	}
 });
 
-describe("transitions match Remotion's reference stills", () => {
+describe.skipIf(!ON_REFERENCE_PLATFORM)("transitions match Remotion's reference stills", () => {
 	it(`frames ${frames.join(", ")}`, async () => {
 		const composition = await selectComposition({ serveUrl, id: "transitions", inputProps: {} });
 		expect(composition.durationInFrames).toBe(148);
