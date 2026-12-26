@@ -29,11 +29,7 @@ export const DEFAULT_BASE_URL = `https://github.com/${RELEASE_OWNER}/motio/relea
 
 /** Platforms with a build: Node's `process.platform` and `process.arch`, joined by a dash. */
 export type FfmpegPlatform =
-	| "darwin-arm64"
-	| "darwin-x64"
-	| "linux-arm64"
-	| "linux-x64"
-	| "win32-x64";
+	"darwin-arm64" | "darwin-x64" | "linux-arm64" | "linux-x64" | "win32-x64";
 
 /** One archive of the release. */
 export interface FfmpegArchive {

@@ -29,10 +29,10 @@
 		"@motiojs/core": "workspace:*"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.6",
-		"esbuild": "0.28.1",
-		"jsdom": "^31.0.1",
-		"puppeteer-core": "25.18.1",
+		"@types/node": "^26.6.12",
+		"esbuild": "0.28.2",
+		"jsdom": "^31.3.0",
+		"puppeteer-core": "26.3.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},

@@ -29,7 +29,7 @@
 	"sideEffects": false,
 	"scripts": {},
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.12"
 	},
 	"dependencies": {
 		"@motiojs/cli": "workspace:*"

@@ -41,7 +41,7 @@ type Box = { x: number; y: number; w: number; h: number };
 
 /** The wordmark as one SVG path at 1 em = 1000 units, baseline at y = 0. */
 const outlineWordmark = () => {
-	const opened = fontkit.openSync(ANYBODY);
+	const opened = fontkit.create(readFileSync(ANYBODY));
 	const base = "fonts" in opened ? opened.fonts[0] : opened;
 	if (!base || !("getVariation" in base)) throw new Error(`${ANYBODY} is not a variable font`);
 	const font = base.getVariation({ wght: WORDMARK.weight, wdth: WORDMARK.width });

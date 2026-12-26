@@ -12,9 +12,7 @@ import { Sequence } from "./sequence.js";
 import { Series } from "./series.js";
 
 type Node =
-	| string
-	| { probe: true }
-	| { c: string; props: Record<string, unknown>; children: Node[] };
+	string | { probe: true } | { c: string; props: Record<string, unknown>; children: Node[] };
 
 type Scene = {
 	label: string;

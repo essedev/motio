@@ -11,15 +11,15 @@
 		"astro": "astro"
 	},
 	"dependencies": {
-		"@astrojs/markdown-satteri": "^0.4.10",
-		"@astrojs/starlight": "^0.43.1",
+		"@astrojs/markdown-satteri": "^0.5.1",
+		"@astrojs/starlight": "^0.43.4",
 		"@fontsource-variable/anybody": "^5.3.0",
 		"@fontsource-variable/instrument-sans": "^5.3.0",
 		"@fontsource/ibm-plex-mono": "^5.3.0",
 		"@motiojs/cli": "workspace:*",
 		"@motiojs/core": "workspace:*",
-		"astro": "^7.3.6",
-		"sharp": "^0.35.3"
+		"astro": "^7.5.3",
+		"sharp": "^0.35.6"
 	},
 	"private": true,
 	"license": "Apache-2.0",
@@ -27,8 +27,8 @@
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@types/fontkit": "^2.0.9",
-		"@types/node": "^26.6.6",
-		"fontkit": "^3.0.0",
+		"@types/node": "^26.6.12",
+		"fontkit": "^3.1.1",
 		"typescript": "^6.0.3"
 	}
 }

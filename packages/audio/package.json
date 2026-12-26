@@ -26,10 +26,10 @@
 	"sideEffects": false,
 	"scripts": {},
 	"devDependencies": {
-		"@types/node": "^26.6.6"
+		"@types/node": "^26.6.12"
 	},
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.12"
 	},
 	"publishConfig": {
 		"access": "public"

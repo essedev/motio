@@ -46,7 +46,7 @@ Rules that follow from this:
 
 ## Packages
 
-A pnpm monorepo, ESM-only, TypeScript strict throughout, Node 22 or later for Node packages.
+A pnpm monorepo, ESM-only, TypeScript strict throughout, Node 22.12 or later for Node packages.
 
 | Package | Runs in | Responsibility |
 |---|---|---|

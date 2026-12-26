@@ -40,8 +40,7 @@ export class ErrorTracker {
 
 /** A recorded call: either its return value or the message it threw and the error's class. */
 export type Outcome<T> =
-	| { out: T; error?: undefined }
-	| { error: string; errorType?: string; out?: undefined };
+	{ out: T; error?: undefined } | { error: string; errorType?: string; out?: undefined };
 
 /**
  * Asserts that `fn` does what the recorded call did: returns a strictly equal value, or fails with

@@ -206,14 +206,7 @@ export interface DeterminismRunShape {
 
 /** Why frames differ, read from which runs disagree and from how much of each frame differs. */
 export type DeterminismCause =
-	| "random"
-	| "order"
-	| "race"
-	| "history"
-	| "mixed"
-	| "raster"
-	| "canvas"
-	| "image";
+	"random" | "order" | "race" | "history" | "mixed" | "raster" | "canvas" | "image";
 
 /** What the pattern of disagreeing runs points to, whatever the size of the differences. */
 export type DeterminismPattern = Exclude<DeterminismCause, "raster" | "canvas" | "image">;

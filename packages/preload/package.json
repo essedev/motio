@@ -26,9 +26,9 @@
 	"sideEffects": false,
 	"scripts": {},
 	"devDependencies": {
-		"esbuild": "0.28.1",
-		"jsdom": "^31.0.1",
-		"puppeteer-core": "25.18.1"
+		"esbuild": "0.28.2",
+		"jsdom": "^31.3.0",
+		"puppeteer-core": "26.3.0"
 	},
 	"publishConfig": {
 		"access": "public"

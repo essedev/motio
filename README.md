@@ -45,7 +45,7 @@ pnpm dev
 
 ## Requirements
 
-- Node 22 or later, pnpm.
+- Node 22.12 or later, pnpm.
 - FFmpeg 5.1 or later with libx264 on `PATH` (`motio doctor` checks it).
 - The pinned `chrome-headless-shell` is downloaded on first use (`motio browser ensure`).
 

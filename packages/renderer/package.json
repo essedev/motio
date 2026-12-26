@@ -33,14 +33,14 @@
 		"@motiojs/audio": "workspace:*",
 		"@motiojs/core": "workspace:*",
 		"@motiojs/video-frames": "workspace:*",
-		"@puppeteer/browsers": "^3.2.7",
-		"puppeteer-core": "^25.18.1"
+		"@puppeteer/browsers": "^3.3.3",
+		"puppeteer-core": "^26.3.0"
 	},
 	"devDependencies": {
 		"@motiojs/testing": "workspace:*"
 	},
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.12"
 	},
 	"publishConfig": {
 		"access": "public"

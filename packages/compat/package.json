@@ -44,17 +44,17 @@
 		"manifest:enumerate": "node scripts/enumerate-exports.mjs"
 	},
 	"dependencies": {
-		"oxc-parser": "^0.159.0"
+		"oxc-parser": "^0.164.0"
 	},
 	"devDependencies": {
 		"ajv": "^8.20.0",
-		"vite": "8.3.8"
+		"vite": "8.4.6"
 	},
 	"peerDependencies": {
 		"vite": ">=8.0.0"
 	},
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.12"
 	},
 	"publishConfig": {
 		"access": "public"

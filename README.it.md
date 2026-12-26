@@ -45,7 +45,7 @@ Dopo un pull, `make try-update DIR=../my-video` aggiorna i pacchetti del progett
 
 ## Requisiti
 
-- Node 22 o successivo, pnpm.
+- Node 22.12 o successivo, pnpm.
 - FFmpeg 5.1 o successivo con libx264 nel `PATH` (lo controlla `motio doctor`).
 - Il `chrome-headless-shell` a versione fissa viene scaricato al primo uso (`motio browser ensure`).
 

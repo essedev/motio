@@ -27,7 +27,7 @@
 	"scripts": {},
 	"dependencies": {
 		"@motiojs/core": "workspace:*",
-		"simplex-noise": "4.0.1"
+		"simplex-noise": "4.0.3"
 	},
 	"publishConfig": {
 		"access": "public"

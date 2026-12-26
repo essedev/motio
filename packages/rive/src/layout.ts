@@ -2,13 +2,7 @@ import type { Alignment, Fit, RiveCanvas } from "@rive-app/canvas-advanced";
 
 /** How the artboard is scaled into the canvas. */
 export type RemotionRiveCanvasFit =
-	| "contain"
-	| "cover"
-	| "fill"
-	| "fit-height"
-	| "none"
-	| "scale-down"
-	| "fit-width";
+	"contain" | "cover" | "fill" | "fit-height" | "none" | "scale-down" | "fit-width";
 
 /** Where the artboard is placed in the canvas. */
 export type RemotionRiveCanvasAlignment =

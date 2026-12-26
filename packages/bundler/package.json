@@ -26,11 +26,11 @@
 	"sideEffects": false,
 	"scripts": {},
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.12"
 	},
 	"devDependencies": {
 		"@tailwindcss/vite": "^4.3.5",
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.12",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"tailwindcss": "^4.3.5"
@@ -39,8 +39,8 @@
 		"@motiojs/compat": "workspace:*",
 		"@motiojs/core": "workspace:*",
 		"@motiojs/preview": "workspace:*",
-		"@vitejs/plugin-react": "6.3.0",
-		"vite": "8.3.8"
+		"@vitejs/plugin-react": "6.4.0",
+		"vite": "8.4.6"
 	},
 	"publishConfig": {
 		"access": "public"

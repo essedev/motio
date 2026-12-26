@@ -3,7 +3,7 @@
 ## Requirements
 
 - macOS or Linux. Rendering on Windows is not supported yet; WSL works as Linux.
-- Node 22 or later.
+- Node 22.12 or later.
 - FFmpeg 5.1 or later with libx264 on `PATH` (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Debian and Ubuntu). Or add the pinned build, `@motiojs/ffmpeg`: see [FFmpeg](ffmpeg.md).
 - Chrome is not needed: the first render downloads a pinned `chrome-headless-shell` into `~/.cache/motio/browsers`.
 

@@ -6,11 +6,7 @@
 
 /** The `outputType` values of `interpolate()`. */
 export type InterpolateOutputType =
-	| "font-weight"
-	| "scale"
-	| "translate"
-	| "rotate"
-	| "transform-origin";
+	"font-weight" | "scale" | "translate" | "rotate" | "transform-origin";
 
 /** The kind of CSS value a string output parses as. */
 export type CssValueKind = "scale" | "translate" | "rotate" | "transform-origin";
