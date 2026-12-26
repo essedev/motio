@@ -59,6 +59,8 @@ Checked by `make bench BENCH_ARGS="--assert"`, outside `make check` (it needs th
 | macOS, Apple M5: Remotion / Motio | 6.54 / 1.75 s | 2.13 / 1.21 s | 1.58 / 1.31 s |
 | Pinned image, linux-arm64: Remotion / Motio | 7.56 / 2.11 s | 2.54 / 1.32 s | 1.91 / 1.30 s |
 
+- [x] Embedded 1080p video (`--compositions video`, D-095), measured for 0.2.0 on the same Mac while it was busy with other work (load average about 26, so only the ratio means something): Remotion / Motio 6.97 / 4.29 s, 3.27 / 2.70 s, 3.45 / 3.09 s. Motion and timeline, alternated with 0.1.0 under that load, take the same time as 0.1.0 within the noise. Against Remotion under that load they stay faster at concurrency 1 and 4 (0.49 and 0.89 of its time) and are slower at 8 (1.17): repeat `--assert` on an idle machine.
+
 - [x] Colour (palette within 1 code value, BT.709 tags), determinism, frame stamps and goldens still pass.
 
 ## M4: a real production project

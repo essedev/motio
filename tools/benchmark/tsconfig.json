@@ -6,6 +6,7 @@
 		"declaration": false,
 		"declarationMap": false,
 		"sourceMap": false,
+		"inlineSources": false,
 		"allowImportingTsExtensions": true,
 		"rewriteRelativeImportExtensions": false,
 		"types": ["node"]
