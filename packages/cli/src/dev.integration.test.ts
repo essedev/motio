@@ -3,21 +3,16 @@
 // clean shutdown.
 import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeImage, type RgbaImage, ssim } from "@motiojs/testing";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { testChromeArgs } from "../../testing/src/browser.js";
+import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
 import { defaultDeps, runCli } from "./main.js";
 import { type TestIo, testIo, validator } from "./test-support/fakes.js";
 
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
+const chrome = testChrome();
 const tools = {
 	ffmpeg: process.env.MOTIO_FFMPEG ?? "ffmpeg",
 	ffprobe: process.env.MOTIO_FFPROBE ?? "ffprobe",

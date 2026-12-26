@@ -9,17 +9,12 @@ import { build } from "esbuild";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type LoggedRequest, startFixtureServer } from "../../../fixtures/media-utils/server.ts";
-import { testChromeArgs } from "../../testing/src/browser.js";
+import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
 import { compareFailure } from "../../testing/src/oracle-errors.js";
 
 const root = resolve(import.meta.dirname, "../../..");
 const fixtures = join(root, "fixtures/media-utils");
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
+const chrome = testChrome();
 const golden = JSON.parse(
 	readFileSync(join(fixtures, "__golden__/remotion/fonts.json"), "utf8"),
 ) as {

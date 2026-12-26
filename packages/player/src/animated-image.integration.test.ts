@@ -15,14 +15,9 @@ import {
 	animatedImageTimeAt,
 	animatedImageTimeline,
 } from "../../core/src/media/animated-image-timing.js";
-import { testChromeArgs } from "../../testing/src/browser.js";
+import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
 
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
+const chrome = testChrome();
 const FIXTURE = resolve(import.meta.dirname, "../../../fixtures/animated-image");
 const description = JSON.parse(readFileSync(join(FIXTURE, "frames.json"), "utf8")) as {
 	colors: number[][];

@@ -8,3 +8,13 @@ export function testChromeArgs(extra: readonly string[] = []): string[] {
 	const sandbox = process.env.MOTIO_CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 	return [...sandbox, ...extra];
 }
+
+/**
+ * Executable of the browser the renderer uses, for tests that launch it themselves. Set by
+ * `integration-setup.ts`, so it is the pinned build on every platform.
+ */
+export function testChrome(): string {
+	const path = process.env.MOTIO_TEST_CHROME;
+	if (!path) throw new Error("testChrome() is only available in the integration project");
+	return path;
+}

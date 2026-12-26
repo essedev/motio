@@ -5,24 +5,18 @@
 // from the URL as given (no fetch first, so no CORS needed and no extra download), a font preload
 // is reused by @font-face, and calls for one URL share one element.
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Logged, startPreloadServers } from "../../../fixtures/preload/server.js";
-import { testChromeArgs } from "../../testing/src/browser.js";
+import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
 
 const require = createRequire(import.meta.url);
 const oracle = require("./__oracle__/preload.json") as {
 	cases: { fn: string; url: string; added: { parent: string; html: string }[] }[];
 	redirects: { url: string; resolved?: string; errorClass?: string }[];
 };
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
+const chrome = testChrome();
 
 let servers: Awaited<ReturnType<typeof startPreloadServers>>;
 let browser: Browser;

@@ -7,14 +7,9 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { testChromeArgs } from "../../testing/src/browser.js";
+import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
 
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
+const chrome = testChrome();
 const MEDIA = resolve(import.meta.dirname, "../../../fixtures/media/public");
 
 interface ElementState {

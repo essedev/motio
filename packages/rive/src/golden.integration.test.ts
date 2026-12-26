@@ -2,9 +2,10 @@
 // @remotion/rive, bundled with @motiojs/bundler (Remotion specifiers aliased to Motio) and
 // rendered with @motiojs/renderer, matches the stills recorded from Remotion 4.0.545
 // (fixtures/rive/__golden__/remotion). The Rive runtime's WebAssembly module comes from unpkg, as in
-// Remotion (D-061), so this test needs the network..
+// Remotion (D-061); here the page loads the same file from the installed package, so the result does
+// not depend on the network.
 import { readFileSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -41,6 +42,21 @@ const aliases: Record<string, string> = {
 	"@remotion/rive": resolve(here, "../dist/index.js"),
 };
 
+/** Loads the runtime's module from the bundle instead of `RIVE_WASM_URL`. */
+const localRuntime = {
+	name: "rive-wasm-from-the-package",
+	enforce: "pre" as const,
+	transform(code: string, id: string) {
+		if (!id.endsWith("packages/rive/dist/runtime.js")) return null;
+		const local = code.replace(
+			"=> RIVE_WASM_URL",
+			'=> new URL("rive.wasm", document.baseURI).href',
+		);
+		if (local === code) throw new Error("runtime.js no longer passes RIVE_WASM_URL to the runtime");
+		return { code: local, map: null };
+	},
+};
+
 let outDir: string;
 let serveUrl: string;
 const scores: Array<{ id: string; frame: number } & Comparison> = [];
@@ -54,6 +70,7 @@ beforeAll(async () => {
 		compat: { aliases },
 		viteOverride: (config) => ({
 			...config,
+			plugins: [...(config.plugins ?? []), localRuntime],
 			resolve: {
 				...config.resolve,
 				alias: [
@@ -65,6 +82,7 @@ beforeAll(async () => {
 			},
 		}),
 	});
+	await copyFile(require.resolve("@rive-app/canvas-advanced/rive.wasm"), join(outDir, "rive.wasm"));
 	serveUrl = bundle.serveUrl;
 }, 120_000);
 

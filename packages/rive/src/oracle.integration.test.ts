@@ -2,7 +2,8 @@
 // recorded __oracle__/rive.json (tools/oracle-render/rive-probe.tsx) runs again with its imports
 // aliased to Motio, over the same cases. Compared: the animation time at every frame, the canvas
 // markup, the canvas pixels (hashes), the ref, onLoad, which props fail and how, and the URLs the
-// page requests. Needs the network: the runtime's WebAssembly module comes from unpkg (D-061).
+// page requests. The runtime's WebAssembly module comes from unpkg (D-061); the test answers that
+// request itself.
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
@@ -11,20 +12,16 @@ import { compareFailure } from "@motiojs/testing/oracle-errors";
 import { build } from "esbuild";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { testChromeArgs } from "../../testing/src/browser.js";
+import { testChrome, testChromeArgs } from "../../testing/src/browser.js";
 import oracle from "./__oracle__/rive.json" with { type: "json" };
+import { RIVE_WASM_URL } from "./runtime.js";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../../..");
 const assets = join(root, "fixtures/rive/public");
 const require = createRequire(import.meta.url);
 const packageDir = (name: string) => dirname(require.resolve(`${name}/package.json`));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
+const chrome = testChrome();
 
 type Row = { time: number | null; didLoop: boolean } | null;
 type TimingCase = { src: string; fps: number; props: Record<string, unknown>; frames: number[] };
@@ -97,8 +94,19 @@ beforeAll(async () => {
 		args: testChromeArgs(),
 	});
 	const page = await browser.newPage();
+	// The runtime's module is answered with the installed package's copy, the same bytes: a slow
+	// download would otherwise leave the first frames without an animation.
+	const wasm = readFileSync(require.resolve("@rive-app/canvas-advanced/rive.wasm"));
+	await page.setRequestInterception(true);
 	page.on("request", (request) => {
-		if (!request.url().startsWith(origin)) external.push(request.url());
+		if (request.url().startsWith(origin)) return void request.continue();
+		external.push(request.url());
+		if (request.url() !== RIVE_WASM_URL) return void request.continue();
+		void request.respond({
+			contentType: "application/wasm",
+			headers: { "access-control-allow-origin": "*" },
+			body: wasm,
+		});
 	});
 	await page.goto(`${origin}/`);
 	const spec = {
