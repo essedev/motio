@@ -2,7 +2,7 @@
 // benchmark compositions with the published Remotion at the pinned version and prints one JSON
 // line per render. Public APIs only (clean room: never open files under node_modules).
 // Usage: node bench.ts --compositions motion,timeline --concurrency 1,4,8 --runs 3 --scale 3
-//   --frames 60 --warmup 1 --out <dir>. The first warm-up render also prints {"env": {...}} with
+//   --frames 60 --warmup 1 --out <dir> --video <source of the video composition>. The first warm-up render also prints {"env": {...}} with
 //   the versions of the browser and FFmpeg Remotion ran.
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -20,6 +20,7 @@ const { values } = parseArgs({
 		frames: { type: "string", default: "60" },
 		warmup: { type: "string", default: "1" },
 		out: { type: "string" },
+		video: { type: "string" },
 	},
 });
 
@@ -38,10 +39,11 @@ const version = JSON.parse(readFileSync(join(here, "package.json"), "utf8")).dep
 rmSync(work, { recursive: true, force: true });
 cpSync(join(fixture, "src"), join(work, "src"), { recursive: true });
 cpSync(join(fixture, "public"), join(work, "public"), { recursive: true });
+if (values.video) cpSync(values.video, join(work, "public/bench-video.mp4"));
 mkdirSync(out, { recursive: true });
 
 const serveUrl = await bundle({
-	entryPoint: join(work, "src/index.ts"),
+	entryPoint: join(work, "src/bench.tsx"),
 	publicDir: join(work, "public"),
 });
 const compositions = new Map(

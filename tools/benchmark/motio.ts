@@ -2,12 +2,14 @@
 // with the workspace packages and renders the benchmark compositions, printing one JSON line per
 // render. Same arguments as tools/oracle-render/bench.ts, plus --options, a JSON object merged
 // into the renderMedia options, to measure a variant (for example '{"x264Preset":"veryfast"}').
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+// --video is the source of the `video` composition; without it one is generated.
+import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createBundle } from "@motiojs/bundler";
 import { type RenderMediaOptions, renderMedia, selectComposition } from "@motiojs/renderer";
+import { makeBenchVideo } from "./video.ts";
 
 const { values } = parseArgs({
 	options: {
@@ -19,6 +21,7 @@ const { values } = parseArgs({
 		warmup: { type: "string", default: "1" },
 		options: { type: "string", default: "{}" },
 		out: { type: "string" },
+		video: { type: "string" },
 	},
 });
 
@@ -34,9 +37,15 @@ const extra = JSON.parse(values.options) as Partial<RenderMediaOptions>;
 mkdirSync(out, { recursive: true });
 
 try {
+	const publicDir = join(work, "public");
+	cpSync(join(fixture, "public"), publicDir, { recursive: true });
+	const video = join(publicDir, "bench-video.mp4");
+	if (values.video) cpSync(values.video, video);
+	else if (ids.includes("video")) makeBenchVideo(video);
 	const { serveUrl } = await createBundle({
-		entryPoint: "src/index.ts",
+		entryPoint: "src/bench.tsx",
 		rootDir: fixture,
+		publicDir,
 		outDir: join(work, "bundle"),
 	});
 	const compositions = new Map(

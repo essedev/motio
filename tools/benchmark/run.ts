@@ -3,25 +3,26 @@
 // machine, the browser and FFmpeg versions of both sides and a table of median wall times.
 //
 //   node tools/benchmark/run.ts [--rounds 2] [--runs 3] [--concurrency 1,4,8]
-//     [--compositions motion,timeline] [--scale 3] [--frames 60] [--side both|motio|remotion]
+//     [--compositions motion,timeline,video] [--scale 3] [--frames 60] [--side both|motio|remotion]
 //     [--options '<json merged into Motio's renderMedia options>'] [--json <file>] [--assert]
 //
 // --assert exits with code 1 unless Motio's median wall time is at most Remotion's at every
 // concurrency. The Remotion side needs `pnpm install` in tools/oracle-render once.
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { arch, cpus, platform, release, totalmem } from "node:os";
-import { resolve } from "node:path";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { arch, cpus, platform, release, tmpdir, totalmem } from "node:os";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { CHROME_VERSION, probeFfmpeg } from "@motiojs/renderer";
 import { compare, criterionFailures, formatTable, parseSamples, type Sample } from "./stats.ts";
+import { makeBenchVideo } from "./video.ts";
 
 const { values } = parseArgs({
 	options: {
 		rounds: { type: "string", default: "2" },
 		runs: { type: "string", default: "3" },
 		concurrency: { type: "string", default: "1,4,8" },
-		compositions: { type: "string", default: "motion,timeline" },
+		compositions: { type: "string", default: "motion,timeline,video" },
 		scale: { type: "string", default: "3" },
 		frames: { type: "string", default: "60" },
 		side: { type: "string", default: "both" },
@@ -44,6 +45,14 @@ const common = [
 	"--frames",
 	values.frames,
 ];
+// Both sides play the same file.
+const media = mkdtempSync(join(tmpdir(), "motio-bench-media-"));
+process.on("exit", () => rmSync(media, { recursive: true, force: true }));
+if (values.compositions.split(",").includes("video")) {
+	const video = join(media, "bench-video.mp4");
+	makeBenchVideo(video);
+	common.push("--video", video);
+}
 const sides = {
 	remotion: { cwd: resolve(root, "tools/oracle-render"), args: ["bench.ts", ...common] },
 	motio: {
