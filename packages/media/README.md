@@ -1,6 +1,6 @@
 # @motiojs/media
 
-Video and audio components for [Motio](../../README.md) compositions. Each one shows, on every frame of a render, the part of the file that belongs to that frame, and makes the render wait until it is ready; in the preview and the Player they play on the real clock.
+Video and audio components for [Motio](https://github.com/essedev/motio#readme) compositions. Each one shows, on every frame of a render, the part of the file that belongs to that frame, and makes the render wait until it is ready; in the preview and the Player they play on the real clock.
 
 ```bash
 pnpm add @motiojs/media

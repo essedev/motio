@@ -1,6 +1,6 @@
 # @motiojs/transitions
 
-Transitions between scenes for [Motio](../../README.md) videos: `<TransitionSeries>` plays scenes one after the other like `<Series>`, and a transition between two of them overlaps the end of one with the start of the next while a presentation (a fade, a slide, a wipe, ...) mixes them.
+Transitions between scenes for [Motio](https://github.com/essedev/motio#readme) videos: `<TransitionSeries>` plays scenes one after the other like `<Series>`, and a transition between two of them overlaps the end of one with the start of the next while a presentation (a fade, a slide, a wipe, ...) mixes them.
 
 ```bash
 pnpm add @motiojs/transitions

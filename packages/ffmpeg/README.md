@@ -1,6 +1,6 @@
 # @motiojs/ffmpeg
 
-An optional, pinned FFmpeg and ffprobe for [Motio](../../README.md). Install it and every render uses the same FFmpeg build, with every encoder Motio needs, on every machine of the same platform:
+An optional, pinned FFmpeg and ffprobe for [Motio](https://github.com/essedev/motio#readme). Install it and every render uses the same FFmpeg build, with every encoder Motio needs, on every machine of the same platform:
 
 ```bash
 pnpm add -D @motiojs/ffmpeg
@@ -11,7 +11,7 @@ Without this package, Motio uses the FFmpeg on your `PATH`, as before.
 
 ## What you get
 
-FFmpeg 8.1.3 built from source by the scripts in [`tools/ffmpeg-build/`](../../tools/ffmpeg-build/), with:
+FFmpeg 8.1.3 built from source by the scripts in [`tools/ffmpeg-build/`](https://github.com/essedev/motio/tree/main/tools/ffmpeg-build), with:
 
 - video: libx264 (H.264), libx265 (H.265, 8- and 10-bit), SVT-AV1 (AV1), libvpx (VP8, VP9), ProRes, GIF, PNG, MJPEG; dav1d to decode AV1;
 - audio: AAC (FFmpeg's own), LAME (MP3), Opus, PCM;

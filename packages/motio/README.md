@@ -1,6 +1,6 @@
 # @motiojs/motio
 
-The entry package of [Motio](../../README.md): make videos with React. A video is a React component that draws one frame at a time; Motio tells it which frame to draw, takes a screenshot in a pinned headless Chrome and encodes the screenshots with FFmpeg. The components, hooks and functions are compatible with Remotion's documented API: `@motiojs/motio` exposes the same names as `remotion`.
+The entry package of [Motio](https://github.com/essedev/motio#readme): make videos with React. A video is a React component that draws one frame at a time; Motio tells it which frame to draw, takes a screenshot in a pinned headless Chrome and encodes the screenshots with FFmpeg. The components, hooks and functions are compatible with Remotion's documented API: `@motiojs/motio` exposes the same names as `remotion`.
 
 A new project, with the CLI, a starter and notes for coding agents (`AGENTS.md`):
 
@@ -42,7 +42,7 @@ Frames are rendered in any order, in several browser tabs at once, and a failed 
 - Derive every moving value from `useCurrentFrame()`, with `interpolate()` and `spring()`.
 - CSS transitions, `setTimeout`, `setInterval`, `requestAnimationFrame` loops and `Date.now()` run on real time and give different pixels on every render. CSS `@keyframes` animations are seeked to the frame's time and are fine.
 - Keep no state between frames; use `random(seed)` instead of `Math.random()`.
-- These rules are for the default frame time model. For a library that runs on its own clock (GSAP, a canvas loop on `requestAnimationFrame`, `setInterval`, `Date`), `<Composition timeModel="virtual">` or `--time-model=virtual` makes `Date`, `performance.now()`, timers, `requestAnimationFrame` and `Math.random()` follow the frame: every tab steps through each frame from frame 0, so renders cost more the later a tab starts, and `motio dev` keeps the real clock (see [Code that reads the clock](../../docs/guide/frames-and-time.md#code-that-reads-the-clock)).
+- These rules are for the default frame time model. For a library that runs on its own clock (GSAP, a canvas loop on `requestAnimationFrame`, `setInterval`, `Date`), `<Composition timeModel="virtual">` or `--time-model=virtual` makes `Date`, `performance.now()`, timers, `requestAnimationFrame` and `Math.random()` follow the frame: every tab steps through each frame from frame 0, so renders cost more the later a tab starts, and `motio dev` keeps the real clock (see [Code that reads the clock](https://motio.esse.dev/guide/frames-and-time/#code-that-reads-the-clock)).
 - Hold anything asynchronous with `delayRender()` and release it with `continueRender(handle)`.
 - To show your product's UI, rebuild its screens and share pure data with the product (tokens, copy, icons, sample records) instead of importing its components.
 
@@ -54,9 +54,9 @@ Frames are rendered in any order, in several browser tabs at once, and a failed 
 - `@motiojs/motio/no-react`: `interpolate()` and `random()` without loading React.
 - `@motiojs/motio/version`: `VERSION`, and the Remotion API version Motio implements.
 - `@motiojs/motio/client`: types for the files a project imports through the bundler (images, fonts, `?raw`, CSS modules), listed in `tsconfig.json` under `"types"`.
-- `@motiojs/motio/config`: `defineConfig()` and the types of `motio.config.ts` (see [Configuration](../../docs/guide/configuration.md)).
+- `@motiojs/motio/config`: `defineConfig()` and the types of `motio.config.ts` (see [Configuration](https://motio.esse.dev/guide/configuration/)).
 - `@motiojs/motio/remotion`: the target of the compatibility alias for `remotion`.
 
 ## Documentation
 
-The [guide](../../docs/guide/README.md) starts from [Getting started](../../docs/guide/getting-started.md); [Frames and time](../../docs/guide/frames-and-time.md) and [Readiness](../../docs/guide/readiness.md) explain the rules above. `useCurrentFrame()`, `delayRender()`, `<Composition>` and `staticFile()` repeat these rules in their doc comments, which editors and agents read from the type declarations. Every `motio` command takes `--help`, and `--json` for scripts and agents.
+The [guide](https://motio.esse.dev/guide/) starts from [Getting started](https://motio.esse.dev/guide/getting-started/); [Frames and time](https://motio.esse.dev/guide/frames-and-time/) and [Readiness](https://motio.esse.dev/guide/readiness/) explain the rules above. `useCurrentFrame()`, `delayRender()`, `<Composition>` and `staticFile()` repeat these rules in their doc comments, which editors and agents read from the type declarations. Every `motio` command takes `--help`, and `--json` for scripts and agents.

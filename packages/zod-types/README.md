@@ -1,6 +1,6 @@
 # @motiojs/zod-types
 
-[Zod](https://zod.dev) schemas for values that video props often hold: colours, multi-line text and matrices. Use them in the `schema` of a [Motio](../../README.md) composition, which the preview checks its props editor against (see [Compositions](../../docs/guide/compositions.md#schema)).
+[Zod](https://zod.dev) schemas for values that video props often hold: colours, multi-line text and matrices. Use them in the `schema` of a [Motio](https://github.com/essedev/motio#readme) composition, which the preview checks its props editor against (see [Compositions](https://motio.esse.dev/guide/compositions/#schema)).
 
 ```bash
 pnpm add @motiojs/zod-types zod

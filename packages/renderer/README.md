@@ -1,6 +1,6 @@
 # @motiojs/renderer
 
-The Node renderer of [Motio](../../README.md): it opens a bundle in a pinned headless Chrome, captures it frame by frame and encodes with FFmpeg (`renderMedia`, `renderStill`, `renderFrames`, `stitchFramesToVideo`, `getCompositions`, `selectComposition`). This page covers warnings and errors, the media functions and the reusable browser; the architecture is in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md), and [Rendering from Node](../../docs/guide/rendering-node.md) walks through a render script.
+The Node renderer of [Motio](https://github.com/essedev/motio#readme): it opens a bundle in a pinned headless Chrome, captures it frame by frame and encodes with FFmpeg (`renderMedia`, `renderStill`, `renderFrames`, `stitchFramesToVideo`, `getCompositions`, `selectComposition`). This page covers warnings and errors, the media functions and the reusable browser; the architecture is in [`docs/ARCHITECTURE.md`](https://github.com/essedev/motio/blob/main/docs/ARCHITECTURE.md), and [Rendering from Node](https://motio.esse.dev/guide/rendering-node/) walks through a render script.
 
 ## Warnings and errors
 
@@ -93,7 +93,7 @@ A silence that lasts to the end of the audio ends at `durationInSeconds`, the co
 
 ### Compared with Remotion
 
-Recorded against `@remotion/renderer@4.0.545` on the files in [`fixtures/node-api`](../../fixtures/node-api) (`pnpm --dir tools/oracle-render record:node-api`): `getVideoMetadata` returns the same value for every field Remotion returns, on H.264 in MP4 and MKV, H.265 10-bit, VP9 with Opus, ProRes 4444 and a rotated video; `extractAudio` writes the same decoded samples for AAC, MP3, PCM and Opus into WebM; `getSilentParts` returns the same parts and durations on AAC, Opus and PCM tracks of videos. Measured differences:
+Recorded against `@remotion/renderer@4.0.545` on the files in [`fixtures/node-api`](https://github.com/essedev/motio/tree/main/fixtures/node-api) (`pnpm --dir tools/oracle-render record:node-api`): `getVideoMetadata` returns the same value for every field Remotion returns, on H.264 in MP4 and MKV, H.265 10-bit, VP9 with Opus, ProRes 4444 and a rotated video; `extractAudio` writes the same decoded samples for AAC, MP3, PCM and Opus into WebM; `getSilentParts` returns the same parts and durations on AAC, Opus and PCM tracks of videos. Measured differences:
 
 - MP3 duration: Motio reports the container's (2.000000 s for a 2 s tone), Remotion adds the encoder's padding (2.037551 s).
 - Opus at 0 dB: Remotion starts the silence 0.5 ms in, after a 0.5 ms audible part; Motio finds silence from the first sample.

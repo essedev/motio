@@ -1,6 +1,6 @@
 # @motiojs/captions
 
-Captions for [Motio](../../README.md) videos: read SubRip and WebVTT files, group word timings into pages that appear one after the other, and write SubRip files. Plain functions with no dependencies, usable in a composition, in Node or in any browser code.
+Captions for [Motio](https://github.com/essedev/motio#readme) videos: read SubRip and WebVTT files, group word timings into pages that appear one after the other, and write SubRip files. Plain functions with no dependencies, usable in a composition, in Node or in any browser code.
 
 ```bash
 pnpm add @motiojs/captions

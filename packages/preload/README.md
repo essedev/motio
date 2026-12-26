@@ -1,6 +1,6 @@
 # @motiojs/preload
 
-Preload videos, audio, images and fonts so a [Motio](../../README.md) Player shows them without loading. Rendering never needs it: renders wait for every asset anyway.
+Preload videos, audio, images and fonts so a [Motio](https://github.com/essedev/motio#readme) Player shows them without loading. Rendering never needs it: renders wait for every asset anyway.
 
 <!-- example: ../../docs/guide/examples/src/packages/preload.tsx#preload -->
 ```tsx

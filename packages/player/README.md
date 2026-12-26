@@ -1,6 +1,6 @@
 # @motiojs/player
 
-Plays a [Motio](../../README.md) composition inside your own React app, in the browser, with no render: the same component a render captures, driven by the real clock. For previews in an editor, personalised videos on a page, or interactive versions of a video.
+Plays a [Motio](https://github.com/essedev/motio#readme) composition inside your own React app, in the browser, with no render: the same component a render captures, driven by the real clock. For previews in an editor, personalised videos on a page, or interactive versions of a video.
 
 ```bash
 pnpm add @motiojs/player @motiojs/motio
@@ -171,7 +171,7 @@ export const LazyPreview = () => (
 
 ## Media in the Player
 
-Images, videos and sounds play in real time, so a file that is not downloaded yet makes the Player wait (it shows the buffering state and fires `waiting`). Start downloads early with [`@motiojs/preload`](../preload/README.md), or mount a scene before it plays with `premountFor` on its `<Sequence>`. Readiness calls such as `delayRender()` do not hold the Player: they matter only to renders.
+Images, videos and sounds play in real time, so a file that is not downloaded yet makes the Player wait (it shows the buffering state and fires `waiting`). Start downloads early with [`@motiojs/preload`](https://motio.esse.dev/reference/packages/preload/), or mount a scene before it plays with `premountFor` on its `<Sequence>`. Readiness calls such as `delayRender()` do not hold the Player: they matter only to renders.
 
 ## Compatibility
 

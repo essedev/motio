@@ -62,6 +62,11 @@ describe("published packages", () => {
 			expect(m.homepage).toBe(
 				readme ? `https://motio.esse.dev/reference/packages/${pkg.dir}/` : "https://motio.esse.dev",
 			);
+			if (readme) {
+				// Installed in node_modules, a link to another folder of this repository leads nowhere.
+				const text = readFileSync(join(pkg.path, "README.md"), "utf8");
+				expect(text.match(/\]\(\.\.?\/[^)]*\)/g) ?? []).toEqual([]);
+			}
 			expect(m.bugs).toEqual({ url: "https://github.com/essedev/motio/issues" });
 			expect(m.publishConfig).toEqual({ access: "public" });
 			expect(m.files).toContain("NOTICE");

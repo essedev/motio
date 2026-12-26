@@ -1,6 +1,6 @@
 # @motiojs/text
 
-Text helpers for [Motio](../../README.md) videos.
+Text helpers for [Motio](https://github.com/essedev/motio#readme) videos.
 
 ## TextBackground
 

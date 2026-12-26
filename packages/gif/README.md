@@ -1,6 +1,6 @@
 # @motiojs/gif
 
-GIFs that play in step with a [Motio](../../README.md) video. A GIF in a plain `<img>` animates on the browser's own clock, so each render catches it at a different moment; `<Gif>` decodes the file in JavaScript and draws, on every video frame, the GIF frame on screen at that moment.
+GIFs that play in step with a [Motio](https://github.com/essedev/motio#readme) video. A GIF in a plain `<img>` animates on the browser's own clock, so each render catches it at a different moment; `<Gif>` decodes the file in JavaScript and draws, on every video frame, the GIF frame on screen at that moment.
 
 ```bash
 pnpm add @motiojs/gif
