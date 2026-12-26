@@ -10,6 +10,7 @@ import { renderMedia, selectComposition } from "@motiojs/renderer";
 import { hashFrame, probeVideo } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { decodeRgba } from "../../renderer/src/test-support/video-checks.js";
+import { upTo } from "../../testing/src/concurrency.js";
 import { renderDistributed } from "./index.js";
 
 let dir: string;
@@ -57,7 +58,7 @@ describe("virtual time model in chunks", () => {
 			serveUrl,
 			composition,
 			outputLocation: chunked,
-			concurrency: 4,
+			concurrency: upTo(4),
 			chunks: 4,
 			...options,
 		});

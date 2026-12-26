@@ -9,6 +9,7 @@ import { createBundle } from "@motiojs/bundler";
 import { renderFrames, renderStill, selectComposition } from "@motiojs/renderer";
 import { decodeFrameStamp, decodeImage, hashFrame } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 
 const FIXTURE = resolve(import.meta.dirname, "../../../fixtures/compositions");
 const STAMP = { x: 16, y: 8, blockSize: 16 };
@@ -78,7 +79,7 @@ describe.each(IDS)("%s", (id) => {
 		const frames = Array.from({ length: 30 }, (_, i) => i * 3);
 		const sequential = await renderAll(id, 1, frames);
 		expect([...sequential.keys()].sort((a, b) => a - b)).toEqual(frames);
-		const parallel = await renderAll(id, 4, frames);
+		const parallel = await renderAll(id, upTo(4), frames);
 		for (const f of frames)
 			expect(parallel.get(f), `frame ${f} at concurrency 4`).toBe(sequential.get(f));
 

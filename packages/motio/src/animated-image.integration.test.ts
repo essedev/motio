@@ -25,6 +25,7 @@ import {
 	animatedImageTimeAt,
 	animatedImageTimeline,
 } from "../../core/src/media/animated-image-timing.js";
+import { upTo } from "../../testing/src/concurrency.js";
 
 const FIXTURE = resolve(import.meta.dirname, "../../../fixtures/animated-image");
 const description = JSON.parse(readFileSync(join(FIXTURE, "frames.json"), "utf8")) as {
@@ -147,7 +148,7 @@ describe("AnimatedImage in a render", () => {
 		const random = await renderAll(1, (frames) => shuffle(frames, 11));
 		expect(random.wrong).toEqual([]);
 		expect([...random.hashes.keys()].sort((a, b) => a - b)).toEqual(all);
-		const parallel = await renderAll(4, (frames) => frames);
+		const parallel = await renderAll(upTo(4), (frames) => frames);
 		expect(parallel.wrong).toEqual([]);
 		for (const f of all) {
 			expect(parallel.hashes.get(f), `frame ${f} at concurrency 4`).toBe(random.hashes.get(f));

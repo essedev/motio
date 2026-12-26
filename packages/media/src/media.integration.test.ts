@@ -20,6 +20,7 @@ import { decodeFrameStamp, decodeVideoFrames } from "@motiojs/testing";
 import { probeVideo, selectFrame } from "@motiojs/video-frames";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hangingFfmpeg } from "../../renderer/src/test-support/hanging-ffmpeg.js";
+import { upTo } from "../../testing/src/concurrency.js";
 
 const FIXTURE = resolve(import.meta.dirname, "../../../fixtures/media");
 const golden = JSON.parse(
@@ -56,7 +57,7 @@ async function stamps(file: string): Promise<(number | null)[]> {
 	return out;
 }
 
-async function renderVideo(id: string, concurrency = 4): Promise<(number | null)[]> {
+async function renderVideo(id: string, concurrency = upTo(4)): Promise<(number | null)[]> {
 	const composition = await selectComposition({ serveUrl, id, inputProps: {} });
 	const output = join(outDir, `${id}.mp4`);
 	await renderMedia({
@@ -204,7 +205,7 @@ async function renderAudio(
 		serveUrl,
 		composition,
 		codec: "wav",
-		concurrency: 4,
+		concurrency: upTo(4),
 		outputLocation: output,
 		...extra,
 	});
@@ -397,7 +398,7 @@ describe("audio segments join without seams", () => {
 				serveUrl,
 				composition,
 				codec: "wav",
-				concurrency: 4,
+				concurrency: upTo(4),
 				inputProps,
 				outputLocation: output,
 			});

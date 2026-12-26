@@ -70,6 +70,9 @@ export function processTable(): ProcessRow[] {
 	return r.stdout.split("\n").flatMap((line) => {
 		const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);
 		if (!m || Number(m[1]) === r.pid) return [];
+		// Dead or not started yet, so without arguments: "(name)" on macOS, "<defunct>" on Linux.
+		// On a busy machine the forks of earlier reads of this very table show up like that.
+		if (/^\(.*\)$|<defunct>/.test(m[3] as string)) return [];
 		return [{ pid: Number(m[1]), ppid: Number(m[2]), args: m[3] as string }];
 	});
 }

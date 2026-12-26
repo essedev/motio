@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { hashVideoFrames } from "@motiojs/testing";
 import { afterAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import { selectComposition } from "./index.js";
 import { renderMediaInternal } from "./render-media.js";
 import { fixturePageDir, shuffle } from "./test-support/fixture-page.js";
@@ -23,9 +24,9 @@ const VARIANTS: Array<{
 	{ name: "run 1, ascending, concurrency 1", concurrency: 1 },
 	{ name: "run 2, ascending, concurrency 1", concurrency: 1 },
 	{ name: "descending, concurrency 1", concurrency: 1, order: (f) => [...f].reverse() },
-	{ name: "shuffled, concurrency 4", concurrency: 4, order: (f) => shuffle(f, 31) },
-	{ name: "ascending, concurrency 8", concurrency: 8 },
-	{ name: "shuffled, concurrency 8", concurrency: 8, order: (f) => shuffle(f, 37) },
+	{ name: "shuffled, concurrency 4", concurrency: upTo(4), order: (f) => shuffle(f, 31) },
+	{ name: "ascending, concurrency 8", concurrency: upTo(8) },
+	{ name: "shuffled, concurrency 8", concurrency: upTo(8), order: (f) => shuffle(f, 37) },
 ];
 
 describe("determinism", () => {

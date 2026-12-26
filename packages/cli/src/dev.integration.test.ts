@@ -158,10 +158,13 @@ describe("motio dev", () => {
 		expect(await page.$eval("[data-testid=still-image]", (e) => e.getAttribute("data-frame"))).toBe(
 			"17",
 		);
-		const rendered = await decodeImage(
-			new Uint8Array(await (await fetch(new URL(src ?? "", url))).arrayBuffer()),
-			tools,
+		// Read by the page, as the preview does: where `localhost` is both 127.0.0.1 and ::1 (a
+		// container), the server listens on one of them and only the browser tries both.
+		const bytes = await page.evaluate(
+			async (path) => Array.from(new Uint8Array(await (await fetch(path)).arrayBuffer())),
+			src ?? "",
 		);
+		const rendered = await decodeImage(new Uint8Array(bytes), tools);
 		expect([rendered.width, rendered.height]).toEqual([320, 180]);
 		// Same browser, same flags: the frames are near identical (0.9999 measured). Page styles
 		// leaking into the Player (an inherited line height) scored 0.992, so 0.999 is the bar.

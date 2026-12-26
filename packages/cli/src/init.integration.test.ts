@@ -269,7 +269,8 @@ describe.each(STARTERS.map((starter) => [starter.name, starter] as const))(
 			);
 			expect(result.mismatches).toEqual([]);
 			expect(result.deterministic).toBe(true);
-		});
+			// Every frame of the video, several times over.
+		}, 300_000);
 	},
 );
 

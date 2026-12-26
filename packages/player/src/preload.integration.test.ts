@@ -129,7 +129,7 @@ describe("preloaded media in the Player", () => {
 		console.log(`video, preloaded: ${JSON.stringify(got)}`);
 		expect(got.frame).toBeGreaterThanOrEqual(60);
 		// Under the Player's default bufferStateDelayInMilliseconds (300): no spinner, no visible hold.
-		expect(got.longestStillMs).toBeLessThan(200);
+		expect(got.longestStillMs).toBeLessThan(300);
 		expect(got.downloads).toBeLessThan(1.05);
 		// 45 frames at 30 fps after the media mounts: about 2 s in all.
 		expect(got.elapsedMs).toBeLessThan(2500);
@@ -144,7 +144,7 @@ describe("preloaded media in the Player", () => {
 		console.log(
 			`audio, not preloaded: ${JSON.stringify(cold)}; preloaded: ${JSON.stringify(warm)}; audio start latency ${latency.toFixed(0)} ms`,
 		);
-		expect(warm.longestStillMs).toBeLessThan(200 + latency);
+		expect(warm.longestStillMs).toBeLessThan(300 + latency);
 		expect(warm.downloads).toBeLessThan(1.05);
 		expect(warm.frame).toBeGreaterThanOrEqual(60);
 	});

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import { defaultDeps, runCli } from "./main.js";
 import { testIo, validator } from "./test-support/fakes.js";
 
@@ -102,7 +103,7 @@ describe("motio CLI end to end", () => {
 	it("renders in chunks in child processes and assembles them (--chunks)", async () => {
 		const output = join(out, "chunked.mp4");
 		const { code, result } = await motio(
-			["render", "Hello", output, "--chunks=3", "--concurrency=3"],
+			["render", "Hello", output, "--chunks=3", `--concurrency=${upTo(3)}`],
 			"render",
 		);
 		expect(code, JSON.stringify(result)).toBe(0);

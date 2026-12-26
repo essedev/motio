@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { decodeImage, type FrameStampOptions, probeVideo } from "@motiojs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import type { RenderMediaOptions } from "./index.js";
 import { renderFrames, renderMedia, selectComposition } from "./index.js";
 import { fixturePageDir } from "./test-support/fixture-page.js";
@@ -39,7 +40,13 @@ async function render(id: string, file: string, extra: Extra & Pick<RenderMediaO
 		inputProps: { durationInFrames: 60 },
 	});
 	const output = join(dir, file);
-	await renderMedia({ serveUrl, composition, concurrency: 4, outputLocation: output, ...extra });
+	await renderMedia({
+		serveUrl,
+		composition,
+		concurrency: upTo(4),
+		outputLocation: output,
+		...extra,
+	});
 	return { output, composition };
 }
 
@@ -314,7 +321,7 @@ describe("GIF", () => {
 			serveUrl,
 			composition,
 			codec: "gif",
-			concurrency: 4,
+			concurrency: upTo(4),
 			outputLocation: join(dir, "progress.gif"),
 			onProgress: (p) =>
 				reports.push({

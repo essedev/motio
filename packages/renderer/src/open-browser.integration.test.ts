@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { decodeFrameStamp, decodeImage, type FrameStampOptions } from "@motiojs/testing";
 import { afterAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import {
 	getCompositions,
 	openBrowser,
@@ -94,7 +95,7 @@ describe("openBrowser", () => {
 				serveUrl,
 				composition,
 				codec: "h264",
-				concurrency: 4,
+				concurrency: upTo(4),
 				outputLocation: out,
 				puppeteerInstance,
 			});
@@ -105,7 +106,7 @@ describe("openBrowser", () => {
 					serveUrl,
 					composition,
 					codec: "h264",
-					concurrency: 4,
+					concurrency: upTo(4),
 					outputLocation: out,
 					puppeteerInstance,
 				});

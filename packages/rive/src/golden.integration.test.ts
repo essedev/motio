@@ -11,7 +11,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createBundle } from "@motiojs/bundler";
-import { renderStill, selectComposition } from "@motiojs/renderer";
+import {
+	type HeadlessBrowser,
+	openBrowser,
+	renderStill,
+	selectComposition,
+} from "@motiojs/renderer";
 import {
 	type Comparison,
 	compareImages,
@@ -58,6 +63,8 @@ const localRuntime = {
 };
 
 let outDir: string;
+/** One browser for every still, each in a new page: starting one takes longer than a still. */
+let browser: HeadlessBrowser;
 let serveUrl: string;
 const scores: Array<{ id: string; frame: number } & Comparison> = [];
 
@@ -84,9 +91,11 @@ beforeAll(async () => {
 	});
 	await copyFile(require.resolve("@rive-app/canvas-advanced/rive.wasm"), join(outDir, "rive.wasm"));
 	serveUrl = bundle.serveUrl;
+	browser = await openBrowser("chrome");
 }, 120_000);
 
 afterAll(async () => {
+	await browser?.close({ silent: true });
 	if (outDir) await rm(outDir, { recursive: true, force: true });
 	if (scores.length > 0) {
 		const lines = scores.map(
@@ -99,7 +108,12 @@ afterAll(async () => {
 describe("RemotionRiveCanvas matches Remotion's reference stills", () => {
 	it("every frame of frames.json", async () => {
 		for (const [id, list] of Object.entries(frames)) {
-			const composition = await selectComposition({ serveUrl, id, inputProps: {} });
+			const composition = await selectComposition({
+				serveUrl,
+				id,
+				inputProps: {},
+				puppeteerInstance: browser,
+			});
 			for (const frame of list) {
 				// Remotion draws canvases on the GPU, and so must the parity check (Motio's default draws
 				// transparent canvases in software, 37 dB from Remotion's here).
@@ -109,6 +123,7 @@ describe("RemotionRiveCanvas matches Remotion's reference stills", () => {
 					frame,
 					imageFormat: "png",
 					canvas: "gpu",
+					puppeteerInstance: browser,
 				});
 				if (!buffer) throw new Error("renderStill returned no buffer");
 				const ours = await decodeImage(buffer);

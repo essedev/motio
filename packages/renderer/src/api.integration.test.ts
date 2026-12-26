@@ -9,6 +9,7 @@ import {
 	probeVideo,
 } from "@motiojs/testing";
 import { afterAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import {
 	CHROME_VERSION,
 	ensureBrowser,
@@ -188,7 +189,7 @@ describe("stitchFramesToVideo", () => {
 			composition,
 			outputDir: join(dir, "stitch-frames"),
 			imageFormat: "png",
-			concurrency: 4,
+			concurrency: upTo(4),
 		});
 		expect(assetsInfo.imageSequence?.imageFormat).toBe("png");
 		const buffer = await stitchFramesToVideo({
@@ -278,7 +279,7 @@ describe("renderMedia", () => {
 			serveUrl,
 			composition,
 			codec: "h264",
-			concurrency: 3,
+			concurrency: upTo(3),
 			recycleEveryNFrames: 25,
 			outputLocation: out,
 			onProgress: (p) => {
@@ -337,12 +338,12 @@ describe("browser pool layout (D-042)", () => {
 	}
 
 	it("spreads the pages over two browsers by default", async () => {
-		expect(await peakBrowsers({ concurrency: 4 })).toBe(2);
+		expect(await peakBrowsers({ concurrency: upTo(4) })).toBe(2);
 		expect(await peakBrowsers({ concurrency: 1 })).toBe(1);
 	});
 
 	it("shares browsers between pages as pagesPerBrowser asks", async () => {
-		expect(await peakBrowsers({ concurrency: 4, pagesPerBrowser: 1 })).toBe(4);
-		expect(await peakBrowsers({ concurrency: 3, pagesPerBrowser: 4 })).toBe(1);
+		expect(await peakBrowsers({ concurrency: upTo(4), pagesPerBrowser: 1 })).toBe(upTo(4));
+		expect(await peakBrowsers({ concurrency: upTo(3), pagesPerBrowser: 4 })).toBe(1);
 	});
 });

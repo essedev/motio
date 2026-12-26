@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type FrameStampOptions, probeVideo } from "@motiojs/testing";
 import { afterAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import { selectComposition } from "./index.js";
 import { renderMediaInternal } from "./render-media.js";
 import { fixturePageDir, shuffle } from "./test-support/fixture-page.js";
@@ -16,8 +17,8 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 // requested in random order, decoded from the encoded MP4.
 const RUNS = [
 	{ concurrency: 1, frames: 600 },
-	{ concurrency: 4, frames: 1200 },
-	{ concurrency: 8, frames: 1200 },
+	{ concurrency: upTo(4), frames: 1200 },
+	{ concurrency: upTo(8), frames: 1200 },
 ];
 
 describe("frame stamps", () => {
@@ -68,7 +69,7 @@ describe("frame stamps", () => {
 		const composition = await selectComposition({ serveUrl, id: "effect-state" });
 		const out = join(dir, "effect-state.mp4");
 		await renderMediaInternal(
-			{ serveUrl, composition, codec: "h264", concurrency: 4, outputLocation: out },
+			{ serveUrl, composition, codec: "h264", concurrency: upTo(4), outputLocation: out },
 			{ frameOrder: (frames) => shuffle(frames, 7) },
 		);
 		const { frames, mismatches } = await stampMismatches(

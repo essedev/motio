@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PROTOCOL_VERSION } from "@motiojs/core/protocol";
 import { afterAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import {
 	type BrowserLog,
 	getCompositions,
@@ -126,7 +127,7 @@ describe("errors", () => {
 				serveUrl,
 				composition,
 				codec: "h264",
-				concurrency: 4,
+				concurrency: upTo(4),
 				outputLocation: out,
 				cancelSignal,
 				onProgress: (p) => {

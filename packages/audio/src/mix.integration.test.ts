@@ -5,6 +5,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { upTo } from "../../testing/src/concurrency.js";
 import { type MixSource, mixAudio } from "./mix.js";
 
 const media = resolve(import.meta.dirname, "../../../fixtures/media");
@@ -180,7 +181,7 @@ describe("mixAudio decodes only what plays", () => {
 			sources,
 			fps: 30,
 			durationInFrames: 60,
-			concurrency: 3,
+			concurrency: upTo(3),
 			ffmpeg: logged("ffmpeg", log),
 			ffprobe: logged("ffprobe", log),
 		});

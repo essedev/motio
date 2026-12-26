@@ -16,6 +16,7 @@ import {
 	probeStream,
 	stampMismatches,
 } from "../../renderer/src/test-support/video-checks.js";
+import { upTo } from "../../testing/src/concurrency.js";
 import { renderDistributed } from "./index.js";
 
 const protocol = fixturePageDir();
@@ -57,13 +58,19 @@ async function both(
 	];
 	const single = join(dir, `${name}-single.${ext}`);
 	const chunked = join(dir, `${name}-chunked.${ext}`);
-	await renderMedia({ serveUrl, composition, concurrency: 4, outputLocation: single, ...render });
+	await renderMedia({
+		serveUrl,
+		composition,
+		concurrency: upTo(4),
+		outputLocation: single,
+		...render,
+	});
 	const t = performance.now();
 	const result = await renderDistributed({
 		serveUrl,
 		composition,
 		outputLocation: chunked,
-		concurrency: 4,
+		concurrency: upTo(4),
 		...chunking,
 		...(render as object),
 		codec: render.codec,
