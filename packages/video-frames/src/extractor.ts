@@ -106,9 +106,13 @@ export class FrameExtractor {
 			const keys = Array.from({ length: this.batchSize }, (_, i) => `${src}#${index + i}${tag}`);
 			for (const k of keys)
 				if (!this.inFlight.has(k) && !this.cache.has(k)) this.inFlight.set(k, pending);
-			pending.finally(() => {
-				for (const k of keys) if (this.inFlight.get(k) === pending) this.inFlight.delete(k);
-			});
+			const batch = pending;
+			const clear = () => {
+				for (const k of keys) if (this.inFlight.get(k) === batch) this.inFlight.delete(k);
+			};
+			// Both outcomes are handled here: `finally()` would return a second promise that rejects
+			// with nobody listening, and an unhandled rejection ends the Node process.
+			batch.then(clear, clear);
 		}
 		await pending;
 		const got = this.cache.get(key);
