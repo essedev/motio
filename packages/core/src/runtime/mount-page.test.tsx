@@ -4,6 +4,7 @@ import { AssetError } from "../asset-error.js";
 import { Composition, Still } from "../composition/composition.js";
 import { Folder } from "../composition/folder.js";
 import { registerRoot, resetRoot } from "../composition/register-root.js";
+import { getInputProps } from "../environment.js";
 import { audioIntents } from "../media/audio-intents.js";
 import { pageWarnings } from "../page-warnings.js";
 import { RUN_CONTEXT_GLOBAL } from "../protocol.js";
@@ -543,4 +544,51 @@ describe("React fixtures: identical frames in any order", () => {
 			}
 		});
 	}
+});
+
+describe("unknown input props", () => {
+	const Title = ({ title }: { title: string }) => <div>{title}</div>;
+	const mount = (inputProps: Record<string, unknown>) => {
+		(g[RUN_CONTEXT_GLOBAL] as { inputProps: unknown }).inputProps = inputProps;
+		registerRoot(() => (
+			<Composition
+				id="card"
+				component={Title}
+				width={100}
+				height={100}
+				fps={30}
+				durationInFrames={10}
+				defaultProps={{ title: "Hello" }}
+				calculateMetadata={async ({ props }) => ({ props: { ...props, added: 1 } })}
+			/>
+		));
+		return mountPage({ container, installGlobal: false });
+	};
+
+	it("are reported once, with the prop they resemble", async () => {
+		const api = mount({ titel: "Test" });
+		// The renderer passes the merged props back, with those calculateMetadata() added.
+		await api.setComposition("card", { title: "Hello", titel: "Test", added: 1 });
+		expect((await api.seek(0)).warnings).toEqual([
+			{
+				code: "W_UNKNOWN_PROP",
+				message:
+					'The prop "titel" is not in the defaultProps of the composition "card". Did you mean "title"?',
+			},
+		]);
+		expect((await api.seek(1)).warnings).toEqual([]);
+	});
+
+	it("are not reported when every prop is declared", async () => {
+		const api = mount({ title: "Test" });
+		await api.setComposition("card", { title: "Test" });
+		expect((await api.seek(0)).warnings).toEqual([]);
+	});
+
+	it("are not reported when the project reads them with getInputProps()", async () => {
+		getInputProps();
+		const api = mount({ apiUrl: "https://example.com" });
+		await api.setComposition("card", { title: "Hello", apiUrl: "https://example.com" });
+		expect((await api.seek(0)).warnings).toEqual([]);
+	});
 });

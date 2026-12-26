@@ -34,6 +34,12 @@ export {
 } from "./composition/resolve.js";
 export type { AnyComponent, RegisteredComposition, SchemaLike } from "./composition/types.js";
 export {
+	closest,
+	findUnknownProps,
+	schemaKeys,
+	type UnknownProp,
+} from "./composition/unknown-props.js";
+export {
 	getRunContext,
 	RemotionEnvironmentContext,
 	registerPlayerMount,

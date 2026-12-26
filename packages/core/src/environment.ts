@@ -23,6 +23,16 @@ export function getRunContext(): RunContext | null {
 	return value as RunContext;
 }
 
+let inputPropsRead = false;
+
+/**
+ * Whether the project read the input props with `getInputProps()`. It can then use props that no
+ * composition declares, so they are not reported as unknown.
+ */
+export function wereInputPropsRead(): boolean {
+	return inputPropsRead;
+}
+
 let playersMounted = 0;
 
 /**
@@ -68,5 +78,6 @@ export function useRemotionEnvironment(): RemotionEnvironment {
  * was injected, as in the Player.
  */
 export function getInputProps<T extends Record<string, unknown> = Record<string, unknown>>(): T {
+	inputPropsRead = true;
 	return (getRunContext()?.inputProps ?? {}) as T;
 }

@@ -15,7 +15,8 @@ import {
 	resolveComposition,
 	toCompositionInfo,
 } from "../composition/resolve.js";
-import { getRunContext } from "../environment.js";
+import { findUnknownProps, unknownPropMessage } from "../composition/unknown-props.js";
+import { getRunContext, wereInputPropsRead } from "../environment.js";
 import { getFrameGate } from "../frame-gate.js";
 import { audioIntents } from "../media/audio-intents.js";
 import { pageWarnings } from "../page-warnings.js";
@@ -298,6 +299,14 @@ class PageRuntime {
 				"E_COMPOSITION_NOT_FOUND",
 				`No composition with the id "${id}". Available: ${ids.length ? ids.map((i) => `"${i}"`).join(", ") : "none"}.`,
 			);
+		}
+		// Only what the caller passed: the props given here already hold the defaults, and what
+		// calculateMetadata() added. Reported with the first frame of the page.
+		if (!wereInputPropsRead()) {
+			const passed = getRunContext()?.inputProps ?? {};
+			for (const prop of findUnknownProps(passed, entry.defaultProps, entry.schema)) {
+				pageWarnings.report({ code: "W_UNKNOWN_PROP", message: unknownPropMessage(id, prop) });
+			}
 		}
 		this.metadataController?.abort();
 		const controller = new AbortController();

@@ -1,5 +1,6 @@
+import { closest, schemaKeys } from "@motiojs/core/internals";
 import { describe, expect, it } from "vitest";
-import { closest, formatProps, parseProps, schemaKeys, unknownKeyIssues } from "./props.js";
+import { formatProps, parseProps, unknownKeyIssues } from "./props.js";
 
 const schema = {
 	safeParse(value: unknown) {

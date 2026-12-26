@@ -146,7 +146,9 @@ export type FrameWarningCode =
 	 * Frame model: a timer loop (a `setTimeout` chain, an interval) runs on the page, on the real
 	 * clock; what it draws differs between renders.
 	 */
-	| "W_TIMER_LOOP";
+	| "W_TIMER_LOOP"
+	/** An input prop is neither in the composition's `defaultProps` nor in its schema. */
+	| "W_UNKNOWN_PROP";
 
 export interface FrameWarning {
 	code: FrameWarningCode;
