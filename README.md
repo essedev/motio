@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/70a28c6e-986a-4945-8890-c1e9e84419c5
 - **Open source**: Apache-2.0, no per-render or per-seat fees, including distributed rendering and embedding the Player.
 - **Chrome pixels**: no reimplementation of CSS or layout; if it looks right in Chrome, it renders right.
 - **Deterministic by test**: the same project, props and frame give the same pixels in any order, checked on decoded frame hashes.
-- **Agent-first**: every command has `--json` output, errors with stable codes, stills, contact sheets, flicker and determinism checks.
+- **Agent-first**: every command has `--json` output, errors with stable codes, stills, contact sheets, and checks for flicker, determinism and text that is cut off. `motio agents` writes the notes a coding agent needs into a project.
 
 ## Getting started
 
@@ -57,6 +57,8 @@ The binaries are GPL-licensed FFmpeg builds (GPL-3.0-or-later), published in [a 
 
 ## Documentation
 
+Online at [motio.esse.dev](https://motio.esse.dev). In the repository:
+
 - [Guide](docs/guide/README.md): for people making videos with Motio
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -75,7 +77,7 @@ How releases are published (a version tag, npm trusted publishing): [CONTRIBUTIN
 
 ## Website
 
-`website/` holds the landing page and the docs (Astro and Starlight), not deployed yet. The docs are built from `docs/guide/` and from the CLI and package READMEs, with no copies. `make site` starts it on http://localhost:4321, `make site-build` builds it and checks every link. The brand kit (logo, palette, type, motion) is in [`brand/`](brand/README.md). The promotional material (this banner, the Open Graph card, the teaser videos) is a Motio project, [`promo/`](promo/README.md), rendered with `make promo`.
+`website/` holds the landing page and the docs (Astro and Starlight) of [motio.esse.dev](https://motio.esse.dev). The docs are built from `docs/guide/` and from the CLI and package READMEs, with no copies. `make site` starts it on http://localhost:4321, `make site-build` builds it and checks every link. The brand kit (logo, palette, type, motion) is in [`brand/`](brand/README.md). The promotional material (this banner, the Open Graph card, the teaser videos) is a Motio project, [`promo/`](promo/README.md), rendered with `make promo`.
 
 ## Licence
 

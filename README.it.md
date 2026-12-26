@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/70a28c6e-986a-4945-8890-c1e9e84419c5
 - **Open source**: Apache-2.0, nessun costo per render o per postazione, anche per il render distribuito e per incorporare il Player.
 - **Pixel di Chrome**: CSS e layout non vengono reimplementati; se in Chrome si vede bene, il render è uguale.
 - **Determinismo verificato**: stesso progetto, stesse props e stesso fotogramma danno gli stessi pixel in qualsiasi ordine, controllato sugli hash dei fotogrammi decodificati.
-- **Pensato per gli agent**: ogni comando ha l'output `--json`, errori con codici stabili, still, contact sheet, controlli di sfarfallio e di determinismo.
+- **Pensato per gli agent**: ogni comando ha l'output `--json`, errori con codici stabili, still, contact sheet, controlli di sfarfallio, di determinismo e del testo tagliato. `motio agents` scrive in un progetto le note che servono a un coding agent.
 
 ## Per iniziare
 
@@ -57,7 +57,7 @@ I binari sono build di FFmpeg con licenza GPL (GPL-3.0 o successiva), pubblicate
 
 ## Documentazione
 
-La documentazione è in inglese:
+In inglese, su [motio.esse.dev](https://motio.esse.dev) e nel repository:
 
 - [Guida](docs/guide/README.md): per chi fa video con Motio
 - [Architettura](docs/ARCHITECTURE.md)
@@ -77,7 +77,7 @@ Come si pubblica una release (un tag di versione, trusted publishing di npm): [C
 
 ## Sito
 
-`website/` contiene la landing page e la documentazione (Astro e Starlight), non ancora pubblicate. La documentazione si costruisce da `docs/guide/` e dai README della CLI e dei pacchetti, senza copie. `make site` la avvia su http://localhost:4321, `make site-build` la costruisce e controlla ogni link. Il brand kit (logo, palette, caratteri, movimento) è in [`brand/`](brand/README.md). Il materiale promozionale (questo banner, la card Open Graph, i video teaser) è un progetto Motio, [`promo/`](promo/README.md), reso con `make promo`.
+`website/` contiene la landing page e la documentazione (Astro e Starlight) di [motio.esse.dev](https://motio.esse.dev). La documentazione si costruisce da `docs/guide/` e dai README della CLI e dei pacchetti, senza copie. `make site` la avvia su http://localhost:4321, `make site-build` la costruisce e controlla ogni link. Il brand kit (logo, palette, caratteri, movimento) è in [`brand/`](brand/README.md). Il materiale promozionale (questo banner, la card Open Graph, i video teaser) è un progetto Motio, [`promo/`](promo/README.md), reso con `make promo`.
 
 ## Licenza
 

@@ -2,6 +2,15 @@
 
 Progress log, newest first. One entry per unit of work: what changed, what was measured, what is next.
 
+## 2026-12-26: 0.2.0
+
+- Audit by four agents without context, then the fixes: a video FFmpeg cannot decode ended the Node process, `separateAudioTo` could write AAC into an `.mp3` or over the video, commands stopped by a signal left folders in the temporary directory, an unknown input prop was silent (`W_UNKNOWN_PROP`), links in the npm READMEs led nowhere.
+- Embedded videos (D-095): one FFmpeg process per source that decodes forward, uncompressed BMP to the page, the cache limited in bytes. 120 frames of a 1080p source at concurrency 4: extraction from about 10 to 2 s of CPU, the whole render from 28 to 22 s, the encoded file identical. A file whose audio starts before its video showed the wrong frames; it now counts from the start of the file, as measured in Remotion. `make bench` has a composition with a video.
+- For coding agents (D-096): `motio check layout` and `motio agents`.
+- CI, which only existed for releases: lint, tests, site and a render from the packed packages on every pull request; the integration suite every night in the pinned image. Tests take the browser from the pin instead of a macOS path, and the Rive ones no longer need the network.
+- Updates: Chrome 159, alone and compared frame by frame (D-097); Vite 8.4, puppeteer-core 26, TypeScript 7.1, FFmpeg 8.1.4; Node 22.12 is the minimum, as those packages ask.
+- Next: M4's remaining differences, the cloud adapters of M5 when there is a use case, a trademark review before promoting the project.
+
 ## 2026-11-24/25: brand, site and promo; `motio.config.ts`; virtual time; M4 on Remocn and snapcn
 
 - Brand and outward material: Kinetic with the Flipbook mark (D-077); the site in Astro and Starlight reads every page from the repository, with `llms.txt` built from the docs (D-079); the promotional material is a Motio project in `promo/` (D-080), the issues it found are fixed (D-082), and its teaser has a filter house soundtrack synthesised in code (D-084). The entry package is `@motiojs/motio`, since npm refused `motio` (D-081). BeginFrame capture is deprecated (D-078).
@@ -52,7 +61,7 @@ Progress log, newest first. One entry per unit of work: what changed, what was m
 
 - Performance (D-040 to D-044): FFmpeg starts encoding with the first frame, software compositing for opaque captures, BT.709 conversion in YUV, pages sharing two browsers; Motio renders the 1080p benchmark in 0.27 to 0.83 of Remotion's time (`make bench --assert`).
 - Every Tier 1 symbol supported or stubbed (D-045); `@motiojs/three`, `@motiojs/animation-utils`, `@motiojs/motion-blur` (D-046 to D-048).
-- All seven official templates build unmodified and match Remotion's stills; `fixtures/features` compared in full; M2 closed (D-{n:03d}).
+- All seven official templates build unmodified and match Remotion's stills; `fixtures/features` compared in full; M2 closed (D-049).
 - Next, needing the author: M4 on a real production project, cloud spending for the Lambda and Cloud Run adapters, D-009 confirmation, publishing.
 
 ## 2026-11-23: BeginFrame, codecs, chunked rendering, performance baseline

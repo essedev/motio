@@ -73,6 +73,7 @@ await renderStill({
 - `cancelSignal`: from `makeCancelSignal()`; calling its `cancel()` stops the render and rejects the promise.
 - `onBrowserLog`: the page's console output, with its location.
 - `outputLocation` (`output` for `renderStill()`): leave it out to get the file as a `Buffer` in the result.
+- `separateAudioTo` (`renderMedia()` only): writes the audio to its own file and leaves the video without it. The extension picks the format (`.aac`, `.m4a`, `.mp3`, `.wav`, `.opus`, `.ogg`); an `audioCodec` that does not fit it is refused before rendering.
 - `browserExecutable`, `ffmpegExecutable`: use another Chrome or FFmpeg.
 - `raster` (`"cpu"` or `"gpu"`) and `canvas` (`"software"` or `"gpu"`): how Chrome rasterises and draws canvases, Motio extensions explained in [Raster and canvas](configuration.md#raster-and-canvas). `raster` defaults to `"gpu"` when `chromiumOptions.gl` is `"swangle"`, else `"cpu"`; `canvas` to `"software"`. `loadConfig()` returns the config's `browser.raster` and `browser.canvas` in `sessionOptions`.
 - `timeZone`: the time zone of the page's `Date` and `Intl`, an IANA name such as `"Europe/Rome"`; `"UTC"` by default on every machine (see [Time zone and language](frames-and-time.md#time-zone-and-language)). `loadConfig()` returns the config's `browser.timeZone` in `sessionOptions`.

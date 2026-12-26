@@ -43,7 +43,7 @@ Without an output, the video goes to `out/<composition-id>` with the codec's ext
 
 The flags that describe the project rather than one run (the codec, the quality, the image format, the raster, the time zone and language, the timeout) can be set once in `motio.config.ts` at the project root, which every command reads, and machine settings such as the concurrency also from `MOTIO_*` variables (`MOTIO_CONCURRENCY`, `MOTIO_TIMEOUT`). A flag wins over both. The composition, the output, `--frames` and `--props` stay flags. See [Configuration](configuration.md) for every key.
 
-A render prints its progress on stderr and, with `--json`, one JSON object on stdout with the output path, codec, rendered frames, time taken and the FFmpeg used.
+A render prints its progress on stderr (a line every 5 seconds at most when stderr is not a terminal, so a CI log stays short) and, with `--json`, one JSON object on stdout with the output path, codec, rendered frames, time taken and the FFmpeg used.
 
 ### What a render tells you on the way
 
@@ -53,7 +53,7 @@ A render prints its progress on stderr and, with `--json`, one JSON object on st
   warning [W_MATH_RANDOM]: Math.random() was called while a frame rendered. ... (frame 0)
   ```
 
-  The codes: `W_FONT_FALLBACK` (text fell back to another font), `W_MATH_RANDOM` (a frame called `Math.random()`), `W_STATIC_FILE_CASE` (a `staticFile()` name differs in case from the file in `public/`), `W_TIMELINE_SHORT` (a `<TransitionSeries>` ends before the composition), `W_SLOW_READINESS` (a `delayRender()` handle stayed open more than half its timeout), `W_ANIMATION_UNSEEKABLE` (a CSS or Web Animation that cannot follow the frame, such as one on a scroll timeline), `W_CSS_TRANSITION` (in the frame model, a CSS transition shown at its end, see [Frames and time](frames-and-time.md#why-frames-and-not-time)), `W_ANIMATION_FRAME_LOOP` (in the frame model, a `requestAnimationFrame` loop on the real clock, see [Code that reads the clock](frames-and-time.md#code-that-reads-the-clock)), `W_TIMER_LOOP` (in the frame model, a `setTimeout` chain or an interval on the real clock) and `W_FFMPEG_FALLBACK` (see [FFmpeg](ffmpeg.md)).
+  The codes: `W_FONT_FALLBACK` (text fell back to another font), `W_MATH_RANDOM` (a frame called `Math.random()`), `W_STATIC_FILE_CASE` (a `staticFile()` name differs in case from the file in `public/`), `W_UNKNOWN_PROP` (`--props` has a key that neither the composition's `defaultProps` nor its schema declares, usually a typo), `W_TIMELINE_SHORT` (a `<TransitionSeries>` ends before the composition), `W_SLOW_READINESS` (a `delayRender()` handle stayed open more than half its timeout), `W_ANIMATION_UNSEEKABLE` (a CSS or Web Animation that cannot follow the frame, such as one on a scroll timeline), `W_CSS_TRANSITION` (in the frame model, a CSS transition shown at its end, see [Frames and time](frames-and-time.md#why-frames-and-not-time)), `W_ANIMATION_FRAME_LOOP` (in the frame model, a `requestAnimationFrame` loop on the real clock, see [Code that reads the clock](frames-and-time.md#code-that-reads-the-clock)), `W_TIMER_LOOP` (in the frame model, a `setTimeout` chain or an interval on the real clock) and `W_FFMPEG_FALLBACK` (see [FFmpeg](ffmpeg.md)).
 - **Waiting**: while a `delayRender()` handle holds a frame, a line every 5 seconds says which one and for how long, so a long wait is not silent:
 
   ```text
