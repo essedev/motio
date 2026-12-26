@@ -828,8 +828,18 @@ A pinned browser that never moves keeps its security holes, so the pin follows t
 
 ## D-098 Where the comparisons with Remotion run (2026-12-26)
 
-The references were recorded with the published Remotion on macOS (Apple silicon). The integration suite ran on Linux in CI for the first time, and 25 comparisons failed there: stills with text (30 to 39 dB, the glyphs are rasterised by another font library), three functions over decoded audio (1e-12 to 1e-10 apart), a font size 0.01 to 0.02 px off, and media functions whose FFmpeg is another version. These are differences between platforms, not between Motio and Remotion: Remotion on Linux would differ from the same references as much.
+The references were recorded with the published Remotion on macOS (Apple silicon). The integration suite ran on Linux in CI for the first time, and 25 comparisons failed there: stills with text (30 to 39 dB, the glyphs are rasterised by another font library), three functions over decoded audio (1e-12 to 1e-10 apart), a font size 0.01 to 0.02 px off, and media functions whose FFmpeg is another version (later compared by their packets on every platform, and by decoded samples only with the FFmpeg that was recorded: Homebrew moved to 9.1, whose decoders round differently). These are differences between platforms, not between Motio and Remotion: Remotion on Linux would differ from the same references as much.
 
 Those comparisons run on the platform of the references only (`ON_REFERENCE_PLATFORM`, `packages/testing/src/reference.ts`), and `integration.yml` has a macOS job for them beside the Linux one. No threshold moved. A render refuses more pages than the machine has CPU threads, and the runners have three or four, so the tests ask for 8 pages or as many as there are (`packages/testing/src/concurrency.ts`). Everything else runs on both: determinism, colour, frame stamps, media timing, and the stills without text (shapes, paths, noise, Rive, starbursts), which stay within the thresholds on Linux too.
 
 Not done: a second set of references recorded with Remotion in the pinned Linux image, which would check text there as well (BACKLOG).
+
+## D-099 The HTML5 `Video` is sought only after its first frame has settled (2026-12-26)
+
+CI on Linux showed frame 0 of the source where frame 1 belonged, once, on a test that had passed an hour before on the same code. It reproduces in the pinned image with four renders competing for four CPUs: about 5% of the renders of the first four frames were wrong, always the first frame a page draws, always showing the source's frame 0. Alone on the same machine: 0 of 40. D-016 had measured 456 correct seeks, on elements already loaded and on an idle machine.
+
+Chrome draws a `<video>` on a surface of its own. While that surface is new, the sought frame can reach the screen well after `seeked` and `requestVideoFrameCallback` report it: captures repeated on a wrong frame changed to the right one by themselves, between a few and some hundreds of milliseconds later. No event says when. Measured and discarded, with the wrong renders each left: waiting for `requestVideoFrameCallback` after the seek (9 of 180), four more animation frames (7 of 140), no raster reset before the capture (6 of 140), seeking twice (1 of 160).
+
+So the first frame of a source, which Chrome shows by itself while it loads, stays for 300 ms and at least 10 animation frames before the first seek: 0 wrong of 360 renders under the same load, and 0 of 48 over all 60 frames. The cost is about 0.3 s, once per page and source. `OffthreadVideo` and the `@remotion/media` `Video` show frames extracted outside the browser and are not affected.
+
+This is a wait, not a proof: Chrome offers no signal to wait for. Revisit if it offers one, or if a wrong frame is seen again; the way out is drawing the element's frame into the page's own layer, at the price of what a real `<video>` gives.

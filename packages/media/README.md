@@ -13,7 +13,7 @@ pnpm add @motiojs/media
 | Component | In a render | Use it when |
 |---|---|---|
 | `OffthreadVideo` | FFmpeg extracts the exact source frame; the page shows it as an image. | By default. Any codec and container FFmpeg reads (ProRes, HEVC, MKV), variable frame rates, transparency with `transparent`. |
-| `Html5Video` (`Video` from `@motiojs/motio`) | A real `<video>` element, seeked to each frame. | You need the element: a ref to it, drawing it on a canvas, CSS on the element itself. The file must play in Chrome (H.264, VP8, VP9, AV1). |
+| `Html5Video` (`Video` from `@motiojs/motio`) | A real `<video>` element, seeked to each frame. In a render each page waits about 0.3 s when the element first shows a source. | You need the element: a ref to it, drawing it on a canvas, CSS on the element itself. The file must play in Chrome (H.264, VP8, VP9, AV1). |
 | `Video` from `@motiojs/media` | FFmpeg extracts the exact source frame; it is drawn into a `<canvas>`. | You process frames (`onVideoFrame`, `headless`) or want a canvas in the page; `objectFit` places the frame. |
 
 All three pick the source frame from the file's own timestamps, so a 24 fps clip in a 30 fps video, or a clip at `playbackRate={2}`, shows the right frames in any order. They share these props:

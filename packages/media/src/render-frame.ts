@@ -1,4 +1,5 @@
 import { continueRender, delayRender } from "@motiojs/core";
+import { realTimers } from "@motiojs/core/internals";
 import { useLayoutEffect, useRef } from "react";
 import { frameUrl, locateFrame, serviceError } from "./media-service.js";
 import { toError } from "./render-errors.js";
@@ -106,20 +107,87 @@ function waitForEvent(el: HTMLMediaElement, event: string): Promise<void> {
 	});
 }
 
-/** Seeks a native element and resolves once it shows the new position (`seeked`, D-016). */
-export async function seekElement(el: HTMLMediaElement, time: number): Promise<void> {
-	if (el.error) throw new Error(`The media element failed (${el.error.message || el.error.code})`);
-	if (el.readyState < 1) await waitForEvent(el, "loadedmetadata");
-	if (!el.seeking && el.readyState >= 2 && Math.abs(el.currentTime - time) < 1e-9) return;
-	const seeked = waitForEvent(el, "seeked");
-	el.currentTime = time;
+/**
+ * How long, and for how many animation frames, the first frame of a source stays before the
+ * element is sought (D-099). The count keeps the wait long enough on a machine under load.
+ */
+const FIRST_FRAME_MS = 300;
+const FIRST_FRAME_COUNT = 10;
+/** How long Chrome may take to report that frame, which it may not do for a hidden element. */
+const PRESENTED_TIMEOUT_MS = 300;
+
+function firstPresented(video: HTMLVideoElement): Promise<void> {
+	return new Promise((resolve) => {
+		if (typeof video.requestVideoFrameCallback !== "function") resolve();
+		else video.requestVideoFrameCallback(() => resolve());
+	});
+}
+
+function pause(ms: number): Promise<void> {
+	return new Promise((resolve) => {
+		realTimers().setTimeout(resolve, ms);
+	});
+}
+
+async function animationFrames(count: number): Promise<void> {
+	const { requestAnimationFrame } = realTimers();
+	for (let i = 0; i < count; i++) {
+		await new Promise<void>((resolve) => {
+			requestAnimationFrame(() => resolve());
+		});
+	}
+}
+
+/** The source an element was last given, and when its first frame has settled on screen. */
+const firstFrames = new WeakMap<HTMLVideoElement, { src: string; settled: Promise<void> }>();
+
+/**
+ * Resolves once the first frame of `src`, which Chrome shows by itself while it loads, has
+ * settled on screen. Chrome draws a video on a surface of its own; while that surface is new, a
+ * frame can reach the screen hundreds of milliseconds after `seeked` and
+ * `requestVideoFrameCallback` report it, and a capture shows the source's first frame instead
+ * (D-099). Call it as soon as the element has the source: the first frame is reported once.
+ */
+export function firstFrameSettled(video: HTMLVideoElement, src: string): Promise<void> {
+	const known = firstFrames.get(video);
+	if (known?.src === src) return known.settled;
+	const presented = firstPresented(video);
+	const settled = (async () => {
+		if (video.readyState < 2) await waitForEvent(video, "loadeddata");
+		await Promise.race([presented, pause(PRESENTED_TIMEOUT_MS)]);
+		await Promise.all([pause(FIRST_FRAME_MS), animationFrames(FIRST_FRAME_COUNT)]);
+	})();
+	// Whoever seeks the element awaits it and reports the failure.
+	settled.catch(() => {});
+	firstFrames.set(video, { src, settled });
+	return settled;
+}
+
+/**
+ * Seeks a video and resolves once it shows the new position (`seeked`, D-016), after the first
+ * frame of its source has settled. `isCurrent` says whether the position is still wanted then.
+ */
+export async function seekVideo(
+	video: HTMLVideoElement,
+	src: string,
+	time: number,
+	isCurrent: () => boolean = () => true,
+): Promise<void> {
+	if (video.error) {
+		throw new Error(`The media element failed (${video.error.message || video.error.code})`);
+	}
+	await firstFrameSettled(video, src);
+	if (!isCurrent()) return;
+	if (!video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) < 1e-9) return;
+	const seeked = waitForEvent(video, "seeked");
+	video.currentTime = time;
 	await seeked;
 }
 
 /**
  * The native path of the HTML5 `<Video>` in a render (D-016): the element is seeked to the
  * middle of the source frame the `nearest` rule picks, from timestamps the host reads, and the
- * frame waits for `seeked`.
+ * frame waits until it is shown (`seekVideo`).
  */
 export function useSeekedVideo(
 	element: HTMLVideoElement | null,
@@ -133,8 +201,10 @@ export function useSeekedVideo(
 		if (!enabled || !element) return;
 		const h = delayRender(`Seeking <${component}> src=${src} to ${time}s`, latest.current.delay);
 		let active = true;
+		// Before the lookup, so the first frame is not missed; `seekVideo` reports its failure.
+		void firstFrameSettled(element, src);
 		locateFrame(src, time, "nearest")
-			.then((loc) => (active ? seekElement(element, loc.seekTime) : undefined))
+			.then((loc) => (active ? seekVideo(element, src, loc.seekTime, () => active) : undefined))
 			.then(
 				() => {
 					if (!active) return;
