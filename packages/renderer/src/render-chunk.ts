@@ -9,6 +9,7 @@ import {
 	resolveAudioBitrate,
 	resolveAudioCodec,
 	resolveSampleRate,
+	resolveSeparateAudio,
 } from "./audio-options.js";
 import { type CancelSignal, toAbortController } from "./cancel.js";
 import { captureVideo, mixTimelineAudio } from "./capture-video.js";
@@ -119,22 +120,23 @@ export function planChunkedRender(options: ChunkedRenderPlanOptions): ChunkedRen
 	const sampleRate = resolveSampleRate(options.sampleRate ?? options.composition.defaultSampleRate);
 	let audio: ChunkedRenderPlan["audio"] = null;
 	if (options.muted !== true) {
-		const codec = resolveAudioCodec(
-			options.codec,
-			options.audioCodec,
-			options.preferLossless === true,
-		);
+		const separate = options.separateAudioTo
+			? resolveSeparateAudio(options.separateAudioTo, options.audioCodec)
+			: null;
+		const codec =
+			separate?.audioCodec ??
+			resolveAudioCodec(options.codec, options.audioCodec, options.preferLossless === true);
 		assertSampleRateFits(codec, sampleRate);
 		audio = {
 			codec,
 			bitrate: resolveAudioBitrate(options.audioBitrate),
 			sampleRate,
-			extension: AUDIO_EXTENSIONS[codec],
+			extension: separate?.extension ?? AUDIO_EXTENSIONS[codec],
 		};
 	}
 	const { extension } = resolveOutputContainer(
 		options.codec,
-		audio?.codec ?? null,
+		options.separateAudioTo ? null : (audio?.codec ?? null),
 		options.outputLocation,
 	);
 	return {

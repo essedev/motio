@@ -303,6 +303,27 @@ describe("audio compositions match Remotion's clicks", () => {
 		expect(probe.stdout.trim().split("\n")).toEqual(["video"]);
 	});
 
+	it("writes separateAudioTo in the format its extension names", async () => {
+		for (const [name, codec] of [
+			["sound.mp3", "mp3"],
+			["sound.m4a", "aac"],
+			["sound.wav", "pcm_s16le"],
+		] as const) {
+			const separate = join(outDir, name);
+			await renderAudio("audio-offset", {
+				codec: "h264",
+				frameRange: [0, 2],
+				separateAudioTo: separate,
+			});
+			const probe = spawnSync(
+				"ffprobe",
+				["-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", separate],
+				{ encoding: "utf8" },
+			);
+			expect(probe.stdout.trim(), name).toBe(codec);
+		}
+	});
+
 	// The audio mix decodes with "-af" and the encoder reads samples from "-i -".
 	for (const [step, pattern] of [
 		["decoding", "-af"],

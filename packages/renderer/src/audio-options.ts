@@ -1,3 +1,4 @@
+import { basename, extname } from "node:path";
 import type { AudioCodec } from "@motiojs/audio";
 import { isVideoCodec, VIDEO_CODEC_SPECS } from "./codecs.js";
 import { MotioError } from "./errors.js";
@@ -38,13 +39,75 @@ export function supportedAudioCodecs(codec: Codec): readonly AudioCodec[] | unde
 /** Sample rates libopus encodes. */
 export const OPUS_SAMPLE_RATES = [48_000, 24_000, 16_000, 12_000, 8_000] as const;
 
-/** File extension of an audio-only output, and of the audio written by `separateAudioTo`. */
+/** File extension of an audio-only output. */
 export const AUDIO_EXTENSIONS: Record<AudioCodec, string> = {
 	aac: ".aac",
 	mp3: ".mp3",
 	"pcm-16": ".wav",
 	opus: ".opus",
 };
+
+/**
+ * Extensions a file written by `separateAudioTo` may have, by audio codec, the codec's own first.
+ * None is also a video extension, so the audio can never land on the video output.
+ */
+export const SEPARATE_AUDIO_EXTENSIONS: Record<AudioCodec, readonly string[]> = {
+	aac: [".aac", ".m4a", ".m4b", ".3gp"],
+	mp3: [".mp3"],
+	"pcm-16": [".wav"],
+	opus: [".opus", ".ogg"],
+};
+
+/** The audio codec a `separateAudioTo` file is written with, and its extension with the dot. */
+export interface SeparateAudio {
+	audioCodec: AudioCodec;
+	extension: string;
+}
+
+/**
+ * Resolves the audio codec of `separateAudioTo` from the file's extension, so `sound.mp3` holds
+ * MP3: the video carries no audio, so any audio codec goes with any video codec. An explicit
+ * `audioCodec` must fit the extension. Anything else fails with `E_INVALID_OPTION` before
+ * anything renders (FFmpeg would otherwise write, say, AAC into a file called `.mp3`).
+ */
+export function resolveSeparateAudio(
+	separateAudioTo: string,
+	audioCodec: string | null | undefined,
+): SeparateAudio {
+	const extension = extname(separateAudioTo).toLowerCase();
+	const name = basename(separateAudioTo);
+	const details = { option: "separateAudioTo", audioCodec: audioCodec ?? null, separateAudioTo };
+	const fromExtension = (Object.keys(SEPARATE_AUDIO_EXTENSIONS) as AudioCodec[]).find((c) =>
+		SEPARATE_AUDIO_EXTENSIONS[c].includes(extension),
+	);
+	if (!fromExtension) {
+		const known = Object.values(SEPARATE_AUDIO_EXTENSIONS).flat().join(" ");
+		throw new MotioError(
+			"E_INVALID_OPTION",
+			`separateAudioTo "${name}" ${extension ? `has an extension no audio codec writes (${extension})` : "has no extension"}. The extension chooses the audio format: use one of ${known}.`,
+			{ details },
+		);
+	}
+	if (audioCodec !== null && audioCodec !== undefined) {
+		assertAudioCodec(audioCodec);
+		if (audioCodec !== fromExtension) {
+			throw new MotioError(
+				"E_INVALID_OPTION",
+				`separateAudioTo "${name}" does not fit the audio codec ${audioCodec}, which is written to ${SEPARATE_AUDIO_EXTENSIONS[audioCodec].join(", ")}. Rename the file, or use the audio codec ${fromExtension}.`,
+				{ details },
+			);
+		}
+	}
+	return { audioCodec: fromExtension, extension };
+}
+
+function assertAudioCodec(value: string): asserts value is AudioCodec {
+	if ((AUDIO_CODECS as readonly string[]).includes(value)) return;
+	throw new MotioError(
+		"E_INVALID_OPTION",
+		`audioCodec must be one of ${AUDIO_CODECS.join(", ")}, got ${JSON.stringify(value)}.`,
+	);
+}
 
 /** True for `mp3`, `aac` and `wav`, which render audio only. */
 export function isAudioOnlyCodec(codec: Codec): codec is AudioOnlyCodec {
@@ -68,19 +131,14 @@ export function resolveAudioCodec(
 		throw new MotioError("E_INVALID_OPTION", `The codec "${codec}" cannot carry audio.`);
 	}
 	if (audioCodec !== null && audioCodec !== undefined) {
-		if (!(AUDIO_CODECS as readonly string[]).includes(audioCodec)) {
-			throw new MotioError(
-				"E_INVALID_OPTION",
-				`audioCodec must be one of ${AUDIO_CODECS.join(", ")}, got ${JSON.stringify(audioCodec)}.`,
-			);
-		}
-		if (!supported.includes(audioCodec as AudioCodec)) {
+		assertAudioCodec(audioCodec);
+		if (!supported.includes(audioCodec)) {
 			throw new MotioError(
 				"E_INVALID_OPTION",
 				`audioCodec "${audioCodec}" cannot be used with codec "${codec}"; supported: ${supported.join(", ")}.`,
 			);
 		}
-		return audioCodec as AudioCodec;
+		return audioCodec;
 	}
 	if (preferLossless && supported.includes("pcm-16")) return "pcm-16";
 	return supported[0] as AudioCodec;

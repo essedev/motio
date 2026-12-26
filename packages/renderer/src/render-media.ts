@@ -4,12 +4,12 @@ import type { AudioCodec } from "@motiojs/audio";
 import type { AudioIntent } from "@motiojs/core/protocol";
 import { silence, writeAudioFile } from "./audio.js";
 import {
-	AUDIO_EXTENSIONS,
 	assertSampleRateFits,
 	isAudioOnlyCodec,
 	resolveAudioBitrate,
 	resolveAudioCodec,
 	resolveSampleRate,
+	resolveSeparateAudio,
 } from "./audio-options.js";
 import { type CancelSignal, toAbortController } from "./cancel.js";
 import { captureVideo, mixTimelineAudio } from "./capture-video.js";
@@ -301,13 +301,22 @@ export async function renderMediaInternal(
 	}
 	// GIFs carry no audio, so they render none.
 	const muted = options.muted === true || isGif;
+	const separateAudio = separateAudioTo
+		? resolveSeparateAudio(separateAudioTo, options.audioCodec)
+		: null;
 	const audioCodec = muted
 		? null
-		: resolveAudioCodec(codec, options.audioCodec, options.preferLossless === true);
+		: (separateAudio?.audioCodec ??
+			resolveAudioCodec(codec, options.audioCodec, options.preferLossless === true));
 	const audioBitrate = resolveAudioBitrate(options.audioBitrate);
 	const sampleRate = resolveSampleRate(options.sampleRate ?? composition.defaultSampleRate);
 	if (audioCodec) assertSampleRateFits(audioCodec, sampleRate);
-	const container = resolveOutputContainer(codec, audioCodec, options.outputLocation);
+	// With separateAudioTo the output holds the video alone.
+	const container = resolveOutputContainer(
+		codec,
+		separateAudio ? null : audioCodec,
+		options.outputLocation,
+	);
 	if (audioOnly && options.imageFormat !== undefined && options.imageFormat !== "none") {
 		resolveJpegQuality(options.imageFormat, options.jpegQuality);
 	}
@@ -508,8 +517,8 @@ export async function renderMediaInternal(
 					...encode,
 					output: output.temp,
 				});
-			} else if (separateAudioTo && mixed) {
-				const part = `${separateAudioTo}.${process.pid}.part${AUDIO_EXTENSIONS[audioCodec]}`;
+			} else if (separateAudioTo && separateAudio && mixed) {
+				const part = `${separateAudioTo}.${process.pid}.part${separateAudio.extension}`;
 				try {
 					await writeAudioFile(mixed, { ...encode, output: part });
 					await rename(part, separateAudioTo);

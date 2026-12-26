@@ -4,12 +4,12 @@ import type { AudioCodec } from "@motiojs/audio";
 import type { AudioIntent } from "@motiojs/core/protocol";
 import { buildAudioSegments, mixSegments, silence, writeAudioFile } from "./audio.js";
 import {
-	AUDIO_EXTENSIONS,
 	assertSampleRateFits,
 	isAudioOnlyCodec,
 	resolveAudioBitrate,
 	resolveAudioCodec,
 	resolveSampleRate,
+	resolveSeparateAudio,
 } from "./audio-options.js";
 import { type CancelSignal, toAbortController } from "./cancel.js";
 import type { ProResProfile } from "./codecs.js";
@@ -215,11 +215,20 @@ export async function stitchFramesToVideo(
 		);
 	}
 	const muted = options.muted === true || isGif;
-	const audioCodec = muted ? null : resolveAudioCodec(codec, options.audioCodec, false);
+	const separateAudio = separateAudioTo
+		? resolveSeparateAudio(separateAudioTo, options.audioCodec)
+		: null;
+	const audioCodec = muted
+		? null
+		: (separateAudio?.audioCodec ?? resolveAudioCodec(codec, options.audioCodec, false));
 	const audioBitrate = resolveAudioBitrate(options.audioBitrate);
 	const sampleRate = resolveSampleRate(options.sampleRate);
 	if (audioCodec) assertSampleRateFits(audioCodec, sampleRate);
-	const { extension, muxer } = resolveOutputContainer(codec, audioCodec, options.outputLocation);
+	const { extension, muxer } = resolveOutputContainer(
+		codec,
+		separateAudio ? null : audioCodec,
+		options.outputLocation,
+	);
 
 	const { ffmpeg, ffprobe } = await resolveMediaBinaries({
 		binariesDirectory: options.binariesDirectory,
@@ -348,8 +357,8 @@ export async function stitchFramesToVideo(
 				ffmpeg,
 				signal: controller.signal,
 			};
-			if (separateAudioTo && mixed) {
-				const part = `${separateAudioTo}.${process.pid}.part${AUDIO_EXTENSIONS[audioCodec]}`;
+			if (separateAudioTo && separateAudio && mixed) {
+				const part = `${separateAudioTo}.${process.pid}.part${separateAudio.extension}`;
 				try {
 					await writeAudioFile(mixed, { ...encode, output: part });
 					await rename(part, separateAudioTo);

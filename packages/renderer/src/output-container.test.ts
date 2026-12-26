@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveSeparateAudio } from "./audio-options.js";
 import { outputExtensions, resolveOutputContainer } from "./output-container.js";
 import { renderMedia } from "./render-media.js";
 
@@ -121,5 +122,53 @@ describe("output container", () => {
 				outputLocation: "/nonexistent/intro.mp4",
 			}),
 		).rejects.toThrow(code("E_INVALID_OPTION"));
+	});
+});
+
+describe("separateAudioTo", () => {
+	it("takes the audio codec from the file's extension", () => {
+		expect(resolveSeparateAudio("out/sound.mp3", undefined)).toEqual({
+			audioCodec: "mp3",
+			extension: ".mp3",
+		});
+		expect(resolveSeparateAudio("sound.WAV", null)).toEqual({
+			audioCodec: "pcm-16",
+			extension: ".wav",
+		});
+		expect(resolveSeparateAudio("sound.m4a", "aac")).toEqual({
+			audioCodec: "aac",
+			extension: ".m4a",
+		});
+		expect(resolveSeparateAudio("a.opus", undefined).audioCodec).toBe("opus");
+	});
+
+	it("rejects an extension the chosen audio codec is not written to", () => {
+		expect(() => resolveSeparateAudio("out/sound.mp3", "aac")).toThrow(
+			'separateAudioTo "sound.mp3" does not fit the audio codec aac, which is written to .aac, .m4a, .m4b, .3gp. Rename the file, or use the audio codec mp3.',
+		);
+		expect(() => resolveSeparateAudio("a.flac", undefined)).toThrow(code("E_INVALID_OPTION"));
+		expect(() => resolveSeparateAudio("a.mp3", "flac")).toThrow(/audioCodec must be one of/);
+		expect(() => resolveSeparateAudio("sound", undefined)).toThrow("has no extension");
+	});
+
+	it("never accepts the path of the video, before anything renders", async () => {
+		const composition = {
+			id: "x",
+			width: 100,
+			height: 100,
+			fps: 30,
+			durationInFrames: 1,
+			defaultProps: {},
+			props: {},
+		};
+		await expect(
+			renderMedia({
+				serveUrl: "/nowhere",
+				composition: composition as never,
+				codec: "h264",
+				outputLocation: "/tmp/same.mp4",
+				separateAudioTo: "/tmp/same.mp4",
+			}),
+		).rejects.toMatchObject({ code: "E_INVALID_OPTION" });
 	});
 });
