@@ -235,8 +235,9 @@ describe("AnimatedImage in a playing Player", () => {
 			`AnimatedImage in the Player: ${samples.length} samples over ${frames.size} frames, ${wrong.length} wrong`,
 		);
 		expect(wrong).toEqual([]);
-		// About 2.5 s at 30 fps: most frames were sampled and every image frame was seen.
-		expect(frames.size).toBeGreaterThan(50);
+		// 2.5 s at 30 fps: up to 75 frames, fewer on a machine that skips some (43 on CI's macOS
+		// runners), and every image frame was seen.
+		expect(frames.size).toBeGreaterThan(25);
 		expect([...images].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
 	}, 60_000);
 });

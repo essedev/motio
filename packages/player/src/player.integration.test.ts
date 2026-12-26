@@ -175,7 +175,9 @@ describe("Player in a real browser", () => {
 			await new Promise((r) => setTimeout(r, 1400));
 			return {
 				names: t.events.map((e) => e.name).filter((n) => n !== "frameupdate"),
-				frameUpdates: t.events.filter((e) => e.name === "frameupdate").length,
+				frames: t.events
+					.filter((e) => e.name === "frameupdate")
+					.map((e) => (e.detail as { frame: number }).frame),
 				playing: t.player().isPlaying(),
 				frame: t.player().getCurrentFrame(),
 			};
@@ -185,8 +187,13 @@ describe("Player in a real browser", () => {
 		const timeUpdates = names.names.filter((n) => n === "timeupdate").length;
 		expect(timeUpdates).toBeGreaterThanOrEqual(3);
 		expect(timeUpdates).toBeLessThanOrEqual(5);
-		// 29 forward updates plus the move back to the beginning.
-		expect(names.frameUpdates).toBe(30);
+		// Forward to the last frame, then back to the beginning. A machine that cannot keep up skips
+		// frames (CI's macOS runners showed 22 of 30), as playback follows the real clock.
+		const forward = names.frames.slice(0, -1);
+		expect(names.frames.at(-1)).toBe(0);
+		expect(forward.at(-1)).toBe(29);
+		expect(forward).toEqual([...new Set(forward)].sort((a, b) => a - b));
+		expect(forward.length).toBeGreaterThanOrEqual(10);
 		expect(names.playing).toBe(false);
 		expect(names.frame).toBe(0);
 	});

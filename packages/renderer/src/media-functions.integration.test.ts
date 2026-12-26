@@ -47,6 +47,28 @@ function pcm(path: string): { samples: number; sha256: string } {
 	};
 }
 
+/**
+ * Digest of the audio packets of a file, as stored: equal when a stream was copied. An .aac file
+ * puts a header before each packet, removed here.
+ */
+function packets(path: string): string {
+	const strip = path.endsWith(".aac") ? ["-bsf:a", "aac_adtstoasc"] : [];
+	const r = spawnSync(
+		ffmpeg,
+		["-v", "error", "-i", path, "-map", "0:a:0", "-c", "copy", ...strip, "-f", "data", "-"],
+		{ maxBuffer: 1 << 28 },
+	);
+	expect(r.status).toBe(0);
+	expect(r.stdout.length).toBeGreaterThan(0);
+	return createHash("sha256").update(r.stdout).digest("hex");
+}
+
+/** The FFmpeg whose decoded samples were recorded; other versions and builds round differently. */
+function isReferenceFfmpeg(): boolean {
+	const version = spawnSync(ffmpeg, ["-version"], { encoding: "utf8" }).stdout;
+	return ON_REFERENCE_PLATFORM && version.startsWith("ffmpeg version 8.1.2 ");
+}
+
 describe("getVideoMetadata", () => {
 	const videos = Object.entries(oracle.getVideoMetadata).filter(
 		([name, c]) => c.out && !name.includes(":"),
@@ -179,9 +201,7 @@ describe("getSilentParts", () => {
 describe("extractAudio", () => {
 	const copied = oracle.extractAudio.filter((c) => c.out);
 
-	it
-		.skipIf(!ON_REFERENCE_PLATFORM)
-		.each(copied.map((c) => [`${c.input.videoSource} to .${c.input.ext}`, c] as const))(
+	it.each(copied.map((c) => [`${c.input.videoSource} to .${c.input.ext}`, c] as const))(
 		"%s: the same stream as Remotion's",
 		async (_, recorded) => {
 			const audioOutput = join(dir, "out", `${recorded.input.videoSource}.${recorded.input.ext}`);
@@ -190,12 +210,16 @@ describe("extractAudio", () => {
 			const got = pcm(audioOutput);
 			if (recorded.input.ext === "opus") {
 				// Remotion's Ogg file decodes to 96648 samples, Motio's to 96024 (FFmpeg's Ogg muxer
-				// keeps the pre-skip); the WebM source decodes to 96000.
-				expect(got.samples).toBe(96024);
+				// keeps the pre-skip); the WebM source decodes to 96000. FFmpeg 7.1, in the Linux image,
+				// counts otherwise.
+				if (ON_REFERENCE_PLATFORM) expect(got.samples).toBe(96024);
 				expect(expected.samples).toBe(96648);
 			} else {
-				expect(got).toEqual({ samples: expected.samples, sha256: expected.pcmSha256 });
+				expect(got.samples).toBe(expected.samples);
+				if (isReferenceFfmpeg()) expect(got.sha256).toBe(expected.pcmSha256);
 			}
+			// Whatever decodes it, the stream is the source's.
+			expect(packets(audioOutput)).toBe(packets(media(recorded.input.videoSource)));
 		},
 	);
 
@@ -203,8 +227,9 @@ describe("extractAudio", () => {
 		const audioOutput = join(dir, "gaps.m4a");
 		await extractAudio({ videoSource: media("gaps.mp4"), audioOutput });
 		// MP4 records the encoder delay, which decoding trims: 6.5 s of samples plus the padding of
-		// the last AAC frame (the ADTS .aac file above keeps the delay too: 313344 samples).
-		expect(pcm(audioOutput).samples).toBe(312_000 + 320);
+		// the last AAC frame, which FFmpeg 9 trims too (the ADTS .aac file above keeps the delay:
+		// 313344 samples).
+		expect([312_000, 312_000 + 320]).toContain(pcm(audioOutput).samples);
 	});
 
 	it("names the extension to use when the container cannot hold the codec, and leaves no file", async () => {
