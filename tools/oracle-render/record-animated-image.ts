@@ -11,17 +11,12 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
 import type { AnimatedImageProbeSpec } from "./animated-image-probe.tsx";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const fixture = join(root, "fixtures/animated-image");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 const description = JSON.parse(readFileSync(join(fixture, "frames.json"), "utf8")) as {
 	colors: number[][];
 };
@@ -149,7 +144,7 @@ writeFileSync(
 	`${JSON.stringify({
 		package: "remotion",
 		version: pkg.dependencies.remotion,
-		chrome: "158.0.8127.36",
+		chrome: CHROME_VERSION,
 		description:
 			"<AnimatedImage> in a Thumbnail: timing[].frames is the fixture frame (index into frames.json colours) the canvas centre shows at each composition frame, 'clear' when transparent, null without a canvas; markup after the first frame is drawn; failures of invalid props.",
 		...(result as object),

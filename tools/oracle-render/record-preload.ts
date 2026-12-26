@@ -16,18 +16,13 @@ import {
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
 import { startPreloadServers } from "../../fixtures/preload/server.ts";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 import type { PreloadProbeSpec } from "./preload-probe.ts";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const outDir = join(root, "packages/preload/src/__oracle__");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 
 const js =
 	(
@@ -153,7 +148,7 @@ writeFileSync(
 		JSON.stringify({
 			package: "@remotion/preload",
 			version: pkg.dependencies["@remotion/preload"],
-			chrome: "158.0.8127.36",
+			chrome: CHROME_VERSION,
 			description:
 				"@remotion/preload in Chrome: per call, the elements added to head and body, console output while waiting, what the returned function removes; frees before a slow response; the same URL twice; resolveRedirect() results. Origin {A} serves the page, {B} is another origin (paths under /cors/ send Access-Control-Allow-Origin: *). requests: everything both servers received, in order. node: each function outside the browser.",
 			...(result as object),

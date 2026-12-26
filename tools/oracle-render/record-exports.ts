@@ -8,16 +8,11 @@ import * as media from "@remotion/media";
 import * as client from "@remotion/renderer/client";
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 
 const write = (pkgDir: string, name: string, body: unknown) => {
 	const dir = join(root, "packages", pkgDir, "src/__oracle__");
@@ -69,7 +64,7 @@ try {
 write("media", "exports", {
 	package: "@remotion/media",
 	version: pkg.dependencies["@remotion/media"],
-	chrome: "158.0.8127.36",
+	chrome: CHROME_VERSION,
 	exports: Object.keys(media).sort(),
 	getTargetSampleRate: {
 		node: { length: media.getTargetSampleRate.length, value: media.getTargetSampleRate() },

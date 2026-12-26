@@ -6,17 +6,12 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
 import { type LoggedRequest, startFixtureServer } from "../../fixtures/media-utils/server.ts";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const fixtures = join(root, "fixtures/media-utils");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 
 async function bundle(contents: string): Promise<string> {
 	const out = await build({
@@ -86,7 +81,7 @@ const fonts = await record(
 
 const dir = join(fixtures, "__golden__/remotion");
 mkdirSync(dir, { recursive: true });
-const meta = { chrome: "158.0.8127.36" };
+const meta = { chrome: CHROME_VERSION };
 writeFileSync(
 	join(dir, "media-utils.json"),
 	`${JSON.stringify({ remotion: pkg.dependencies["@remotion/media-utils"], ...meta, requestInitHeader, ...(media as object) }, null, "\t")}\n`,

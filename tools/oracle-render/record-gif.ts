@@ -10,18 +10,13 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
 import { encode, image } from "../../fixtures/gif/encode.mjs";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 import type { GifProbeSpec } from "./gif-probe.tsx";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const out = join(root, "packages/gif/src/__oracle__/gif.json");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 
 const PALETTE = [
 	[255, 0, 0],
@@ -241,7 +236,7 @@ writeFileSync(
 	`${JSON.stringify({
 		package: "@remotion/gif",
 		version: pkg.dependencies["@remotion/gif"],
-		chrome: "158.0.8127.36",
+		chrome: CHROME_VERSION,
 		description:
 			"@remotion/gif in Chrome: getGifDurationInSeconds() per URL, <Gif onLoad> payloads (frames as WxH:FNV-1a of the RGBA bytes), the decoded frame the canvas shows per composition frame in a Thumbnail, canvas markup after load, messages of invalid props. GIFs are encoded by fixtures/gif/encode.mjs (see record-gif.ts for the grid).",
 		files: Object.fromEntries(

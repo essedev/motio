@@ -11,17 +11,12 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 import type { ProbeSpec } from "./light-leaks-starburst-probe.tsx";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 
 /** Numbers JSON cannot hold and `undefined`, tagged so both sides can restore them. */
 const tagged = (props: Record<string, unknown>) =>
@@ -250,7 +245,7 @@ const write = (dir: string, file: string, data: Record<string, unknown>) => {
 write("packages/starburst/src/__oracle__", "starburst.json", {
 	package: "@remotion/starburst",
 	version: pkg.dependencies["@remotion/starburst"],
-	chrome: "158.0.8127.36",
+	chrome: CHROME_VERSION,
 	description:
 		"<Starburst> in a 320x180, 60-frame Thumbnail: static markup per props and frame; failures of invalid props (rendered, caught by the Thumbnail's error fallback) and of starburst(); what starburst() returns (functions as function/<arity>); starburstEffectSchema",
 	...result.starburst,
@@ -258,7 +253,7 @@ write("packages/starburst/src/__oracle__", "starburst.json", {
 write("packages/light-leaks/src/__oracle__", "light-leaks.json", {
 	package: "@remotion/light-leaks",
 	version: pkg.dependencies["@remotion/light-leaks"],
-	chrome: "158.0.8127.36",
+	chrome: CHROME_VERSION,
 	description:
 		"<LightLeak> in a 320x180, 60-frame Thumbnail: static markup per props and frame; failures of invalid props (rendered, caught by the Thumbnail's error fallback) and of lightLeak(); what lightLeak() returns (functions as function/<arity>); lightLeakEffectSchema",
 	...result.lightLeak,

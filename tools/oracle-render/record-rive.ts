@@ -9,18 +9,13 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
+import { CHROME_VERSION, chrome } from "./chrome.ts";
 import type { RiveProbeSpec } from "./rive-probe.tsx";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
 const out = join(root, "packages/rive/src/__oracle__/rive.json");
 const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-const chrome =
-	process.env.MOTIO_BROWSER_EXECUTABLE ??
-	resolve(
-		process.env.HOME ?? "",
-		".cache/motio/browsers/chrome-headless-shell/mac_arm-158.0.8127.36/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-	);
 const assets = join(root, "fixtures/rive/public");
 
 const js =
@@ -183,7 +178,7 @@ writeFileSync(
 	`${JSON.stringify({
 		package: "@remotion/rive",
 		version: pkg.dependencies["@remotion/rive"],
-		chrome: "158.0.8127.36",
+		chrome: CHROME_VERSION,
 		description:
 			"@remotion/rive in a Thumbnail (400x300): the LinearAnimationInstance's time and didLoop from the ref after each composition frame, rendered in the listed order; canvas markup, a FNV-1a hash of the canvas pixels and the ref after load; errors of invalid props (errorFallback, window errors, unhandled rejections); the external URLs the page requested. Rive files from fixtures/rive/public.",
 		externalRequests: [...new Set(requests)],
