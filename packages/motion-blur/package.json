@@ -1,6 +1,6 @@
 {
 	"name": "@motiojs/motion-blur",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Motion blur (HTML-in-canvas, camera) and trails for Motio. Compatible with the @remotion/motion-blur API",
 	"license": "Apache-2.0",
 	"repository": {
