@@ -1,0 +1,13 @@
+{
+	"name": "@motiojs/fixture-layout-check",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"description": "Texts laid out wrong, and texts that only look so, for `motio check layout`",
+	"dependencies": {
+		"@motiojs/motio": "workspace:*",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	}
+}

@@ -41,6 +41,26 @@ Flicker on 1 frame(s):
 
 With `--json`, each entry of `flagged` has the frame, its differences from the previous frame, the next one and between the two neighbours, and, when blocks jumped, `blocks` with their number, the region they cover and the largest difference. Fast cuts between scenes are legitimate jumps; raise `--threshold` or narrow `--frames` around them.
 
+## Layout
+
+```bash
+pnpm exec motio check layout src/index.ts Intro
+```
+
+Finds text that a viewer cannot read, on 24 evenly spaced frames (`--count` and `--frames` choose others): text cut by the edge of the video (`out-of-frame`), by a box that hides its overflow (`clipped`), partly behind an element with a background (`covered`), or drawn over other text (`overlap`). Each problem says how much, on which frames and in which element:
+
+```text
+2 layout problem(s) on 24 frames:
+  "Quarterly revenue report" is cut by the frame: 129 px past the right edge.
+    frames 10-29, #title
+  "Total users" and "12,480" are drawn over each other (57% of the smaller).
+    frames 0-29, #motio-canvas > div > p:nth-of-type(2)
+```
+
+Only text that stands still counts: every frame is read together with the one beside it, and what moves or fades between the two is left out, so a title that slides in or a ticker is not a problem. The same words drawn twice (a shadow, an outline) are not an overlap. Rotated text, and text in a `<canvas>` or an `<iframe>`, is not looked at. When a cut is intended, a list that goes on below its panel for example, put `data-motio-layout="ignore"` on the element: it and what it contains are skipped.
+
+With `--json`, each entry of `problems` has the `kind`, the `frames`, the `worstFrame` to render with `motio still`, the `element` (selector, text and box), the `overflow` in pixels past each edge or the `fraction` hidden, and in `by` the element that cuts or covers it.
+
 ## Looking without watching
 
 - `motio still` renders a frame to compare with a reference image.
@@ -56,6 +76,7 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm exec motio check determinism src/index.ts Intro --frames=0- --json > determinism.json
 pnpm exec motio check flicker src/index.ts Intro --frames=0- --json > flicker.json
+pnpm exec motio check layout src/index.ts Intro --json > layout.json
 pnpm exec motio render src/index.ts Intro out/intro.mp4 --json > render.json
 jq -e '.renderWarnings == null' render.json   # optional: fail on any page warning
 ```

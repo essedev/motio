@@ -13,6 +13,31 @@ import type {
  * Remotion's documented `@remotion/renderer` API.
  */
 
+/** A rectangle in the composition's own pixels. */
+export interface LayoutRect {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/** Where the visible text of a frame is (`onTextLayout`). */
+export interface TextLayout {
+	blocks: Array<{
+		selector: string;
+		text: string;
+		opacity: number;
+		/** The glyphs' bounding box, before anything clips them. */
+		box: LayoutRect;
+		/** What the ancestors that hide their overflow leave, and the one that cuts the most. */
+		clip: { selector: string; rect: LayoutRect } | null;
+		/** An element with an opaque background over part of the text. */
+		coveredBy: { selector: string; fraction: number } | null;
+	}>;
+	/** Pairs of blocks (indexes) drawn over each other, with the share of the smaller one. */
+	overlaps: Array<{ blocks: [number, number]; fraction: number }>;
+}
+
 /** A composition as returned by `getCompositions` and `selectComposition`. */
 export interface VideoConfig {
 	id: string;
@@ -215,6 +240,8 @@ export interface RenderFramesOptions extends SessionOptions {
 	onCanvasRegions?: (regions: CanvasRegion[], frame: number) => void;
 	/** Motio extension: where each frame's downscaled `<img>` elements are, in captured pixels. */
 	onImageRegions?: (regions: CanvasRegion[], frame: number) => void;
+	/** Motio extension: where each frame's text is, in the composition's pixels. */
+	onTextLayout?: (layout: TextLayout, frame: number) => void;
 }
 
 export interface EnsuredBrowser {

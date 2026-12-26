@@ -14,6 +14,7 @@ import {
 	type SetCompositionOptions,
 	type TimeModel,
 } from "@motiojs/core/protocol";
+import { TEXT_LAYOUT_SCRIPT, type TextLayout } from "@motiojs/core/text-layout";
 import type { Browser, CDPSession, Page } from "puppeteer-core";
 import { type BrowserLease, type BrowserPool, killBrowser } from "./browser/browser-pool.js";
 import type { CanvasMode, ChromiumOptions, RasterMode } from "./browser/flags.js";
@@ -997,6 +998,11 @@ export class RenderPage {
 			.map((i) => [i, i.getBoundingClientRect()])
 			.filter(([i, r]) => Math.max((r.width * ${scale}) / i.naturalWidth, (r.height * ${scale}) / i.naturalHeight) < 1)
 			.map(([, r]) => r)`);
+	}
+
+	/** Where the visible text of the frame is, for `motio check layout`. */
+	async textLayout(): Promise<TextLayout> {
+		return (await this.evaluateIsolated(TEXT_LAYOUT_SCRIPT)) as TextLayout;
 	}
 
 	/** Viewport rectangles an isolated-world expression returns, clipped and in captured pixels. */

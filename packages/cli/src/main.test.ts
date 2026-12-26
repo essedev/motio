@@ -682,6 +682,52 @@ describe("check flicker", () => {
 	});
 });
 
+describe("check layout", () => {
+	const title = (width: number) => ({
+		blocks: [
+			{
+				selector: "#title",
+				text: "Title",
+				opacity: 1,
+				box: { x: 2, y: 2, width, height: 3 },
+				clip: null,
+				coveredBy: null,
+			},
+		],
+		overlaps: [],
+	});
+
+	it("exits with 3 and says where the text is cut", async () => {
+		// Too wide for the 16 px composition from frame 10 on.
+		const text = (frame: number) => title(frame >= 10 ? 30 : 8);
+		const json = await run(["check", "layout", "Main", "--count=4", "--json"], { text });
+		expect(json.code).toBe(3);
+		const result = parseJson(json.io);
+		expect(validate("check-layout", result)).toBeNull();
+		expect(result).toMatchObject({
+			frames: [0, 6, 13, 19],
+			texts: 1,
+			clean: false,
+			problems: [{ kind: "out-of-frame", frames: [13, 19], overflow: { right: 16 } }],
+		});
+		// Each frame with the one beside it, rendered once.
+		expect(json.calls.renderFrames?.[0]?.frames).toEqual([0, 1, 6, 7, 13, 14, 18, 19]);
+
+		const human = await run(["check", "layout", "Main", "--count=4"], { text });
+		const lines = human.io.out.join("");
+		expect(lines).toContain('"Title" is cut by the frame: 16 px past the right edge.');
+		expect(lines).toContain("frames 13-19, #title");
+	});
+
+	it("passes when every text fits", async () => {
+		const { io, code } = await run(["check", "layout", "Main", "--json"], {
+			text: () => title(8),
+		});
+		expect(code).toBe(0);
+		expect(parseJson(io)).toMatchObject({ clean: true, problems: [], texts: 1 });
+	});
+});
+
 describe("browser ensure", () => {
 	it("downloads through the renderer", async () => {
 		const { io, code } = await run(["browser", "ensure", "--json"]);
@@ -1005,7 +1051,7 @@ describe("general", () => {
 		);
 		const group = await run(["check"]);
 		expect(group.io.err.join("")).toContain(
-			'"check" needs a subcommand: motio check determinism or motio check flicker.',
+			'"check" needs a subcommand: motio check determinism, motio check flicker or motio check layout.',
 		);
 		const flag = await run(["render", "Main", "--codex=h265"]);
 		expect(flag.code).toBe(2);

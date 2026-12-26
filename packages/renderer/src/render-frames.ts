@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { AudioIntent } from "@motiojs/core/protocol";
+import type { TextLayout } from "@motiojs/core/text-layout";
 import { type CancelSignal, toAbortController } from "./cancel.js";
 import { collectAudioIntents } from "./capture-video.js";
 import { MotioError } from "./errors.js";
@@ -112,6 +113,13 @@ export interface RenderFramesOptions extends BrowserSessionOptions {
 	 * uses it to tell differences confined to downscaled images). Unset, nothing is read.
 	 */
 	onImageRegions?: (regions: CanvasRegion[], frame: number) => void;
+	/**
+	 * Motio extension: receives, after each frame is captured, where its visible text is, in the
+	 * composition's pixels: what clips it, what covers it and which texts overlap (`motio check
+	 * layout` reads it). Text in canvases and iframes, rotated text and elements marked
+	 * `data-motio-layout="ignore"` are left out. Unset, nothing is read.
+	 */
+	onTextLayout?: (layout: TextLayout, frame: number) => void;
 }
 
 /** Result of `renderFrames()`. */
@@ -223,10 +231,12 @@ export async function renderFrames(options: RenderFramesOptions): Promise<Render
 			signal: controller.signal,
 			...(options.onCanvasRegions ? { canvasRegions: true } : {}),
 			...(options.onImageRegions ? { imageRegions: true } : {}),
-			onFrame: async ({ frame, image, report, timeMs, canvases, images }) => {
+			...(options.onTextLayout ? { textLayout: true } : {}),
+			onFrame: async ({ frame, image, report, timeMs, canvases, images, text }) => {
 				if (!muted) intents.set(frame, report.audio);
 				if (canvases) options.onCanvasRegions?.(canvases, frame);
 				if (images) options.onImageRegions?.(images, frame);
+				if (text) options.onTextLayout?.(text, frame);
 				if (outputDir) {
 					const name = pattern
 						.replaceAll("[frame]", String(frame).padStart(padding, "0"))

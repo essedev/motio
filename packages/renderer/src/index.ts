@@ -1,4 +1,5 @@
 export type { TimeModel } from "@motiojs/core/protocol";
+export type { LayoutRect, TextBlock, TextLayout, TextOverlap } from "@motiojs/core/text-layout";
 export {
 	defaultBrowserCacheDir,
 	type EnsureBrowserOptions,

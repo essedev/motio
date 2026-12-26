@@ -13,8 +13,10 @@ import { BROWSER_ENSURE_FLAGS, browserEnsureCommand } from "./commands/browser-e
 import {
 	checkDeterminismCommand,
 	checkFlickerCommand,
+	checkLayoutCommand,
 	DETERMINISM_FLAGS,
 	FLICKER_FLAGS,
+	LAYOUT_FLAGS,
 } from "./commands/check.js";
 import { COMPOSITIONS_FLAGS, compositionsCommand } from "./commands/compositions.js";
 import { DEV_FLAGS, devCommand } from "./commands/dev.js";
@@ -119,6 +121,13 @@ export const COMMANDS: readonly CommandDefinition[] = [
 		flags: FLICKER_FLAGS,
 		run: checkFlickerCommand,
 	},
+	{
+		words: ["check", "layout"],
+		usage: "motio check layout [entry-point|serve-url] <composition-id>",
+		summary: "Find text that is cut off, hidden or drawn over other text.",
+		flags: LAYOUT_FLAGS,
+		run: checkLayoutCommand,
+	},
 ];
 
 /** Name used in JSON results, e.g. `check determinism`. */
@@ -189,7 +198,7 @@ export function unknownCommandError(argv: readonly string[]) {
 	if (group.length > 0) {
 		const names = group.map((c) => `motio ${commandName(c)}`);
 		return usageError(
-			`"${words[0]}" needs a subcommand: ${names.join(" or ")}. Run motio --help for the commands.`,
+			`"${words[0]}" needs a subcommand: ${names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0]}. Run motio --help for the commands.`,
 			{ command: typed, suggestions: names },
 		);
 	}

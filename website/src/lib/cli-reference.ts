@@ -120,7 +120,8 @@ const EXIT_MEANING: Record<keyof typeof EXIT, string> = {
 	ok: "Success.",
 	error: "The command failed: a render error, a missing composition, a browser or FFmpeg problem.",
 	usage: "Invalid arguments or flags (`E_INVALID_ARGUMENT`).",
-	checkFailed: "A check ran and found problems: determinism, flicker or doctor.",
+	checkFailed:
+		"A check ran and found problems: determinism, flicker, layout, doctor or agents --check.",
 };
 
 const commandPage = (definition: (typeof COMMANDS)[number]): CliPage => {

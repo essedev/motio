@@ -807,3 +807,15 @@ Measured on 120 frames of 1080p H.264 at concurrency 4 (M-series Mac, 10 cores, 
 **A bug found on the way.** Timestamps were counted from the start of the video stream, while FFmpeg's `-ss` counts from the start of the container: in a file whose audio starts first (common in recordings from phones and cameras) the wrong frame was extracted, 6 frames early at an offset of 0.2 s. Remotion counts from the start of the file and holds frame 0 until the video starts (recorded in `fixtures/media`, `ov-late` and `media-late`), as a player does; Motio now does the same. Audio that starts below zero is encoder padding and does not move the start.
 
 `make bench` has a third composition, `video`, whose source both sides share and the benchmark generates.
+
+## D-096 `motio check layout` and `motio agents`: what a coding agent cannot see or know (2026-12-26)
+
+An agent that writes a video cannot watch it, and in a project that existed before Motio it does not get the notes `motio init` writes.
+
+- **`check layout`** reads where the text is, in the page, after a frame is captured (`packages/core/src/text-layout.ts`, `renderFrames({ onTextLayout })`), and reports four things: text past the edge of the video, text cut by an element that hides its overflow, text partly behind an element with an opaque background, two texts drawn over each other. Text only: pictures and shapes that bleed out of the frame are usually meant to.
+- **False alarms decide whether such a check is used**, so it says less rather than more. Every sampled frame is read with the one beside it, and only text that stands still counts: entrances, tickers and cross-fades drop out. Boxes are narrowed to about the height of the glyphs, since the boxes of tight lines overlap when the letters do not. The same words twice are a shadow; a text under an opaque scene is not visible; rotated text is skipped because its box says little. What is left and intended is marked with `data-motio-layout="ignore"`. On the repository's own 13 compositions it raises one warning, a label cut by 5 px at the edge of a scrolling strip.
+- What is drawn over what comes from hit testing (`elementsFromPoint`), with a style sheet adopted for the moment of the reading so that elements without pointer events are seen too. The page is read after the capture, so pixels cannot change.
+- **`agents`** writes the starter's `AGENTS.md` (one source, `packages/cli/starters/shared/`) between two marker lines, in place of the block that is there or at the end of the file, and a `CLAUDE.md` that imports it; the commands in the notes use the package manager of the nearest lockfile and the project's entry file. `--check` is for CI. A block with one marker is refused rather than guessed at.
+- The notes now tell the agent to look: a contact sheet, stills at full size, then the three checks.
+
+Revisit: contrast and size of text, once someone needs them.

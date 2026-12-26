@@ -4,7 +4,7 @@ import type { Concurrency } from "@motiojs/compat/config";
 import { type CommandContext, temporaryDirectory } from "../context.js";
 import { type RenderWarning, renderWarningsOf } from "../io.js";
 import type { Project } from "../project.js";
-import type { CanvasRegion, VideoConfig } from "../renderer-api.js";
+import type { CanvasRegion, TextLayout, VideoConfig } from "../renderer-api.js";
 
 export interface RenderToFilesOptions {
 	frames: number[];
@@ -19,6 +19,8 @@ export interface RenderToFilesOptions {
 	onCanvasRegions?: (regions: CanvasRegion[], frame: number) => void;
 	/** Receives where each frame's downscaled images are (Motio renderer extension). */
 	onImageRegions?: (regions: CanvasRegion[], frame: number) => void;
+	/** Receives where each frame's text is (Motio renderer extension). */
+	onTextLayout?: (layout: TextLayout, frame: number) => void;
 	/** Receives the warnings of the render, each once. */
 	onWarnings?: (warnings: RenderWarning[]) => void;
 	label: string;
@@ -55,6 +57,7 @@ export async function renderToFiles(
 				: {}),
 			...(options.onCanvasRegions ? { onCanvasRegions: options.onCanvasRegions } : {}),
 			...(options.onImageRegions ? { onImageRegions: options.onImageRegions } : {}),
+			...(options.onTextLayout ? { onTextLayout: options.onTextLayout } : {}),
 			onFrameBuffer: async (buffer, frame) => {
 				const file = join(directory, `${frame}.${options.imageFormat}`);
 				await writeFile(file, buffer);

@@ -53,7 +53,8 @@ export const llmsIndex = (): string => {
 		"",
 		"Frames render in any order and in several browser tabs, so a frame's pixels must depend " +
 			"only on its number and the props: time comes from `useCurrentFrame()`, asynchronous work " +
-			"is held with `delayRender()`, and `motio check determinism` verifies a composition. " +
+			"is held with `delayRender()`, `motio check determinism` verifies a composition and `motio check layout` finds text that " +
+			"is cut off or overlaps. " +
 			`[Frames and time](${pageUrl("guide/frames-and-time")}) has the rules.`,
 	];
 	for (const { heading, entries } of sections()) {

@@ -1,4 +1,5 @@
 import type { FrameReport, TimeModel } from "@motiojs/core/protocol";
+import type { TextLayout } from "@motiojs/core/text-layout";
 import { isMotioError, MotioError } from "./errors.js";
 import type { CanvasRegion, RenderPage } from "./render-page.js";
 
@@ -16,6 +17,8 @@ export interface CapturedFrame {
 	canvases?: CanvasRegion[];
 	/** Where the frame's downscaled images are, when the job asked for `imageRegions`. */
 	images?: CanvasRegion[];
+	/** Where the frame's text is, when the job asked for `textLayout`. */
+	text?: TextLayout;
 }
 
 /** One of the slowest frames of a render. */
@@ -39,6 +42,8 @@ export interface PoolJob {
 	canvasRegions?: boolean;
 	/** Also reads where each captured frame's downscaled images are (`CapturedFrame.images`). */
 	imageRegions?: boolean;
+	/** Also reads where each captured frame's text is (`CapturedFrame.text`). */
+	textLayout?: boolean;
 	/** Replace a page with a fresh one after this many frames; 0 never. */
 	recycleEveryNFrames: number;
 	/** Times a frame is retried after a browser crash or a watchdog timeout. */
@@ -145,6 +150,8 @@ export async function runPool(job: PoolJob): Promise<SlowFrame[]> {
 							job.canvasRegions && job.capture !== false ? await page.canvasRegions() : undefined;
 						const images =
 							job.imageRegions && job.capture !== false ? await page.imageRegions() : undefined;
+						const text =
+							job.textLayout && job.capture !== false ? await page.textLayout() : undefined;
 						captured = {
 							frame,
 							image,
@@ -152,6 +159,7 @@ export async function runPool(job: PoolJob): Promise<SlowFrame[]> {
 							timeMs,
 							...(canvases ? { canvases } : {}),
 							...(images ? { images } : {}),
+							...(text ? { text } : {}),
 						};
 					} catch (err) {
 						await close();

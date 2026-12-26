@@ -1,0 +1,168 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:motio:cli:check-layout",
+	"title": "motio check layout --json",
+	"description": "Text that is cut off, hidden or drawn over other text, on evenly spaced frames. Only text that stands still is reported. Exit code 3 when there is a problem.",
+	"oneOf": [
+		{
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"ok",
+				"command",
+				"composition",
+				"frames",
+				"texts",
+				"clean",
+				"problems",
+				"warnings"
+			],
+			"properties": {
+				"ok": {
+					"const": true
+				},
+				"command": {
+					"const": "check layout"
+				},
+				"composition": {
+					"$ref": "urn:motio:cli:common#/$defs/composition"
+				},
+				"frames": {
+					"type": "array",
+					"description": "The frames that were looked at.",
+					"items": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"minItems": 1
+				},
+				"texts": {
+					"type": "integer",
+					"minimum": 0,
+					"description": "How many texts were seen on them. Text in canvases and iframes, rotated text and text marked data-motio-layout=\"ignore\" are not looked at."
+				},
+				"clean": {
+					"type": "boolean"
+				},
+				"problems": {
+					"type": "array",
+					"description": "One entry per text and kind, in order of first frame.",
+					"items": {
+						"type": "object",
+						"required": ["kind", "frames", "worstFrame", "element"],
+						"additionalProperties": false,
+						"properties": {
+							"kind": {
+								"enum": ["out-of-frame", "clipped", "covered", "overlap"],
+								"description": "out-of-frame: part of the text is past the edge of the video; clipped: an element that hides its overflow cuts it; covered: an element with an opaque background hides part of it; overlap: it is drawn over another text."
+							},
+							"frames": {
+								"type": "array",
+								"description": "The checked frames that show it.",
+								"items": {
+									"type": "integer",
+									"minimum": 0
+								},
+								"minItems": 1
+							},
+							"worstFrame": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "The frame where it is worst, which the measures below are of: motio still --frame shows it."
+							},
+							"element": {
+								"type": "object",
+								"description": "The text.",
+								"required": ["selector", "text", "box"],
+								"additionalProperties": false,
+								"properties": {
+									"selector": {
+										"type": "string",
+										"description": "CSS selector of its element."
+									},
+									"text": {
+										"type": "string",
+										"description": "The text, up to 80 characters."
+									},
+									"box": {
+										"type": "object",
+										"description": "Bounding box of the glyphs, in the composition's pixels, before anything cuts them.",
+										"required": ["x", "y", "width", "height"],
+										"additionalProperties": false,
+										"properties": {
+											"x": {
+												"type": "integer"
+											},
+											"y": {
+												"type": "integer"
+											},
+											"width": {
+												"type": "integer"
+											},
+											"height": {
+												"type": "integer"
+											}
+										}
+									}
+								}
+							},
+							"overflow": {
+								"type": "object",
+								"description": "Pixels of the text past each edge: of the video (out-of-frame) or of the element in by (clipped).",
+								"required": ["left", "top", "right", "bottom"],
+								"additionalProperties": false,
+								"properties": {
+									"left": {
+										"type": "integer",
+										"minimum": 0
+									},
+									"top": {
+										"type": "integer",
+										"minimum": 0
+									},
+									"right": {
+										"type": "integer",
+										"minimum": 0
+									},
+									"bottom": {
+										"type": "integer",
+										"minimum": 0
+									}
+								}
+							},
+							"fraction": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1,
+								"description": "Share of the text that is hidden (covered), or that the smaller of the two texts shares with the other (overlap)."
+							},
+							"by": {
+								"type": "object",
+								"description": "The element that cuts or covers the text, or the other text of an overlap.",
+								"required": ["selector"],
+								"additionalProperties": false,
+								"properties": {
+									"selector": {
+										"type": "string"
+									},
+									"text": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"warnings": {
+					"$ref": "urn:motio:cli:common#/$defs/warnings"
+				},
+				"renderWarnings": {
+					"$ref": "urn:motio:cli:common#/$defs/renderWarnings"
+				}
+			}
+		},
+		{
+			"$ref": "urn:motio:cli:common#/$defs/error"
+		}
+	]
+}

@@ -384,6 +384,18 @@ importers:
 
   fixtures/gif: {}
 
+  fixtures/layout-check:
+    dependencies:
+      '@motiojs/motio':
+        specifier: workspace:*
+        version: link:../../packages/motio
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+
   fixtures/light-leaks: {}
 
   fixtures/lottie: {}

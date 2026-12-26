@@ -12,7 +12,7 @@ import type { CompatibilityReport } from "@motiojs/compat";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { BundlerApi, CliDeps } from "../context.js";
 import type { CliIo } from "../io.js";
-import type { DistributedApi, RendererApi, VideoConfig } from "../renderer-api.js";
+import type { DistributedApi, RendererApi, TextLayout, VideoConfig } from "../renderer-api.js";
 
 /** Encodes an RGBA image as PNG (filter 0, colour type 6), for fake renderer output. */
 export function encodePng(
@@ -74,6 +74,8 @@ export function fakeRenderer(
 		pixel?: (frame: number, run: number, x: number, y: number) => number;
 		/** Where a frame's canvases are, reported when the call asks for `onCanvasRegions`. */
 		canvases?: (frame: number) => Array<{ x: number; y: number; width: number; height: number }>;
+		/** Where a frame's text is, reported when the call asks for `onTextLayout`. */
+		text?: (frame: number) => TextLayout;
 	} = {},
 ): { renderer: RendererApi; calls: RendererCalls; distributed: DistributedApi } {
 	const compositions = options.compositions ?? [COMPOSITION];
@@ -128,6 +130,7 @@ export function fakeRenderer(
 					frame,
 				);
 				if (options.canvases) o.onCanvasRegions?.(options.canvases(frame), frame);
+				o.onTextLayout?.(options.text?.(frame) ?? { blocks: [], overlaps: [] }, frame);
 			}
 			return { frameCount: frames.length };
 		},

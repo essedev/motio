@@ -27,9 +27,17 @@ import {
 	withTimeModelHint,
 } from "../frames/compare.js";
 import { decodePngs } from "../frames/ffmpeg.js";
+import {
+	describeLayoutProblem,
+	findLayoutProblems,
+	formatCheckedFrames,
+	type LayoutSample,
+	layoutSamples,
+} from "../frames/layout.js";
 import { framesInRange, renderToFiles } from "../frames/render-to-files.js";
 import { parseConcurrency, parseFrameRange } from "../options.js";
 import { compositionJson, openProject, selectComposition } from "../project.js";
+import type { TextLayout } from "../renderer-api.js";
 
 const CHECK_FLAGS = {
 	...PROJECT_FLAGS,
@@ -62,6 +70,23 @@ export const FLICKER_FLAGS = {
 	},
 } as const;
 
+export const LAYOUT_FLAGS = {
+	...PROJECT_FLAGS,
+	concurrency: CAPTURE_FLAGS.concurrency,
+	frames: {
+		type: "string",
+		description: "Frames to sample from: 0-59, 100-, ... (default: the whole composition).",
+	},
+	count: {
+		type: "string",
+		description:
+			"Frames to look at, evenly spaced (default 24); each is rendered with the one beside it, to leave out what is moving.",
+	},
+} as const;
+
+/** Frames `check layout` looks at by default. */
+const DEFAULT_LAYOUT_COUNT = 24;
+
 /** Default checked range: the whole composition up to 60 frames. */
 const DEFAULT_MAX_FRAMES = 60;
 
@@ -75,7 +100,9 @@ function checkPositionals(positionals: readonly string[]): { entry?: string; id?
 async function prepare(
 	ctx: CommandContext,
 	argv: readonly string[],
-	specs: typeof CHECK_FLAGS | typeof DETERMINISM_FLAGS,
+	specs: typeof CHECK_FLAGS | typeof DETERMINISM_FLAGS | typeof LAYOUT_FLAGS,
+	/** Without `--frames`: the first 60 frames, or all of them. */
+	defaultMax = DEFAULT_MAX_FRAMES,
 ) {
 	const { positionals, values } = parseCommandArgs(argv, specs);
 	const flags = new Flags(values);
@@ -87,7 +114,7 @@ async function prepare(
 	const project = await openProject(ctx, flags, entry);
 	const composition = await selectComposition(ctx, project, flags, id);
 	let frames = framesInRange(range, composition.durationInFrames);
-	if (!range) frames = frames.slice(0, DEFAULT_MAX_FRAMES);
+	if (!range) frames = frames.slice(0, defaultMax);
 	if (frames.length === 0)
 		throw usageError(`--frames ${rangeFlag} selects no frame of ${composition.id}.`);
 	return {
@@ -377,6 +404,65 @@ export async function checkFlickerCommand(
 							? `  frame ${f.frame}: ${f.blocks.blocks} block(s) of ${FLICKER_BLOCK_SIZE} px shown for this frame only, up to ${(f.blocks.maxDiff * 100).toFixed(0)}% different, in ${f.blocks.region.width}x${f.blocks.region.height} at ${f.blocks.region.x},${f.blocks.region.y}`
 							: `  frame ${f.frame}: ${(f.diffPrevious * 100).toFixed(1)}% from the previous, ${(f.diffNext * 100).toFixed(1)}% from the next, neighbours ${(f.diffNeighbours * 100).toFixed(1)}% apart`,
 					),
+				],
+		exitCode: clean ? EXIT.ok : EXIT.checkFailed,
+	};
+}
+
+/**
+ * `motio check layout [entry] <composition-id>`: finds text that is cut by the frame or by a box,
+ * hidden behind something, or drawn over other text, on evenly spaced frames.
+ */
+export async function checkLayoutCommand(
+	ctx: CommandContext,
+	argv: readonly string[],
+): Promise<CommandResult> {
+	const { flags, project, composition, frames, concurrency } = await prepare(
+		ctx,
+		argv,
+		LAYOUT_FLAGS,
+		Number.POSITIVE_INFINITY,
+	);
+	const count = flags.integer("count", { min: 1, max: 2000 }) ?? DEFAULT_LAYOUT_COUNT;
+	const samples = layoutSamples(frames, count, composition.durationInFrames);
+	const wanted = [...new Set(samples.flatMap((s) => [s.frame, s.beside ?? s.frame]))];
+	const layouts = new Map<number, TextLayout>();
+	await renderToFiles(ctx, project, composition, {
+		frames: wanted.sort((a, b) => a - b),
+		imageFormat: "jpeg",
+		concurrency: concurrency ?? project.config.concurrency ?? undefined,
+		onTextLayout: (layout, frame) => layouts.set(frame, layout),
+		label: "Reading the layout",
+	});
+	const layoutOf = (frame: number): TextLayout => {
+		const layout = layouts.get(frame);
+		if (!layout) throw new Error(`The renderer did not report the layout of frame ${frame}.`);
+		return layout;
+	};
+	const problems = findLayoutProblems(
+		samples.map(
+			({ frame, beside }): LayoutSample => ({
+				frame,
+				layout: layoutOf(frame),
+				beside: beside === null ? null : layoutOf(beside),
+			}),
+		),
+		composition,
+	);
+	const clean = problems.length === 0;
+	const checked = samples.map((s) => s.frame);
+	const texts = new Set(checked.flatMap((f) => layoutOf(f).blocks.map((b) => b.selector))).size;
+	return {
+		json: { composition: compositionJson(composition), frames: checked, texts, clean, problems },
+		human: clean
+			? [`No layout problem in ${texts} text(s) on ${checked.length} frames.`]
+			: [
+					`${problems.length} layout problem(s) on ${checked.length} frames:`,
+					...problems.flatMap((p) => [
+						`  ${describeLayoutProblem(p)}`,
+						`    frames ${formatCheckedFrames(p.frames, checked)}, ${p.element.selector}`,
+					]),
+					'Mark a text that is meant to look like this with data-motio-layout="ignore".',
 				],
 		exitCode: clean ? EXIT.ok : EXIT.checkFailed,
 	};

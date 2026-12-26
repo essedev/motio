@@ -38,6 +38,10 @@
 			"types": "./dist/frame-gate.d.ts",
 			"default": "./dist/frame-gate.js"
 		},
+		"./text-layout": {
+			"types": "./dist/text-layout.d.ts",
+			"default": "./dist/text-layout.js"
+		},
 		"./internals": {
 			"types": "./dist/internals.d.ts",
 			"default": "./dist/internals.js"
