@@ -2,6 +2,7 @@
 
 ## Requirements
 
+- macOS or Linux. Rendering on Windows is not supported yet; WSL works as Linux.
 - Node 22 or later.
 - FFmpeg 5.1 or later with libx264 on `PATH` (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Debian and Ubuntu). Or add the pinned build, `@motiojs/ffmpeg`: see [FFmpeg](ffmpeg.md).
 - Chrome is not needed: the first render downloads a pinned `chrome-headless-shell` into `~/.cache/motio/browsers`.
@@ -36,6 +37,16 @@ pnpm create motio my-video --template blank --pm npm --yes
 | `--yes`, `-y` | Ask nothing; flags that are missing take their defaults. |
 | `--force` | Write into a non-empty directory. Files with the same names are replaced, other files are left alone. Without it, a non-empty directory is refused. |
 | `--json` | Ask nothing and print one JSON object: the directory, the files written, the next steps. |
+
+## Add Motio to an existing project
+
+```bash
+pnpm add @motiojs/motio react react-dom
+pnpm add -D @motiojs/cli
+pnpm exec motio agents
+```
+
+Create `src/index.ts` with `registerRoot(Root)`, as [Project structure](project-structure.md) shows. `motio agents` writes the notes for coding agents that new projects start with: the rules a component must follow and the commands that check a video, in `AGENTS.md`, and a `CLAUDE.md` that imports it. In files that exist already it adds its notes and changes nothing else; they sit between two marker lines, so running it again after an upgrade brings them up to date. `motio agents --check` writes nothing and exits with 3 when they are missing or old.
 
 ## Preview
 

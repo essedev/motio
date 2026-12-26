@@ -1,0 +1,69 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:motio:cli:agents",
+	"title": "motio agents --json",
+	"description": "The notes for coding agents written into a project. With --check nothing is written, and the exit code is 3 when a file is missing or out of date.",
+	"oneOf": [
+		{
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"ok",
+				"command",
+				"dir",
+				"packageManager",
+				"written",
+				"upToDate",
+				"files",
+				"warnings"
+			],
+			"properties": {
+				"ok": {
+					"const": true
+				},
+				"command": {
+					"const": "agents"
+				},
+				"dir": {
+					"type": "string",
+					"description": "Absolute path of the project."
+				},
+				"packageManager": {
+					"enum": ["pnpm", "npm", "yarn", "bun"],
+					"description": "The one the commands in the notes use."
+				},
+				"written": {
+					"type": "boolean",
+					"description": "False with --check."
+				},
+				"upToDate": {
+					"type": "boolean",
+					"description": "Every file already said this."
+				},
+				"files": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["file", "action"],
+						"additionalProperties": false,
+						"properties": {
+							"file": {
+								"enum": ["AGENTS.md", "CLAUDE.md"]
+							},
+							"action": {
+								"enum": ["created", "updated", "unchanged"],
+								"description": "What was done, or with --check what would be done."
+							}
+						}
+					}
+				},
+				"warnings": {
+					"$ref": "urn:motio:cli:common#/$defs/warnings"
+				}
+			}
+		},
+		{
+			"$ref": "urn:motio:cli:common#/$defs/error"
+		}
+	]
+}

@@ -22,6 +22,7 @@ Run it through the package manager (`pnpm exec motio`, `npx motio`) or from the 
 | `motio check determinism` | Render in two orders and two concurrencies and compare decoded frames. |
 | `motio check flicker` | Flag frames that differ from both neighbours. |
 | `motio check layout` | Find text that is cut off, hidden or drawn over other text. |
+| `motio agents` | Write or update the notes for coding agents (`AGENTS.md`) in an existing project. |
 
 ```bash
 pnpm exec motio render src/index.ts Intro out/intro.mp4

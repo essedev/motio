@@ -100,7 +100,7 @@ export function packageJson(options: ScaffoldOptions): Record<string, unknown> {
 	};
 }
 
-/** Fills `{{name}}`, `{{install}}`, `{{run}}`, `{{exec}}` and `{{add}}`. */
+/** Fills `{{name}}`, `{{install}}`, `{{run}}`, `{{exec}}`, `{{add}}` and `{{entry}}`. */
 export function fillPlaceholders(text: string, name: string, pm: PackageManager): string {
 	const commands = packageManagerCommands(pm);
 	const values: Record<string, string> = {
@@ -109,6 +109,7 @@ export function fillPlaceholders(text: string, name: string, pm: PackageManager)
 		run: commands.run,
 		exec: commands.exec,
 		add: commands.addDev,
+		entry: "src/index.ts",
 	};
 	return text.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match);
 }

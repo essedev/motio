@@ -8,7 +8,7 @@ my-video/
   motio.config.ts     settings of the motio commands
   tsconfig.json       TypeScript, strict
   README.md
-  AGENTS.md           notes for coding agents (CLAUDE.md imports it)
+  AGENTS.md           notes for coding agents (CLAUDE.md imports it; motio agents updates it)
   public/             static files: images, fonts, videos, data
     logo.svg
     fonts/inter-400.woff2, inter-700.woff2, inter-LICENSE.txt

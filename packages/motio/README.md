@@ -13,6 +13,7 @@ In an existing project:
 ```bash
 pnpm add @motiojs/motio react react-dom
 pnpm add -D @motiojs/cli
+pnpm exec motio agents   # the same notes, in the project's AGENTS.md
 ```
 
 ## A frame is a function of its number
@@ -46,7 +47,7 @@ Frames are rendered in any order, in several browser tabs at once, and a failed 
 - Hold anything asynchronous with `delayRender()` and release it with `continueRender(handle)`.
 - To show your product's UI, rebuild its screens and share pure data with the product (tokens, copy, icons, sample records) instead of importing its components.
 
-`motio check determinism` renders the frames in two orders and with two numbers of tabs, compares the decoded pixels and names the likely cause of a difference.
+`motio check determinism` renders the frames in two orders and with two numbers of tabs, compares the decoded pixels and names the likely cause of a difference. `motio check layout` finds text that is cut off, hidden or drawn over other text, and `motio frames` writes a sheet of frames to look at.
 
 ## Entry points
 

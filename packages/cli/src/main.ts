@@ -9,6 +9,7 @@ import {
 } from "@motiojs/bundler";
 import { createCompatibilityReport } from "@motiojs/compat";
 import type { FlagSpecs } from "./args.js";
+import { AGENTS_FLAGS, agentsCommand } from "./commands/agents.js";
 import { BROWSER_ENSURE_FLAGS, browserEnsureCommand } from "./commands/browser-ensure.js";
 import {
 	checkDeterminismCommand,
@@ -127,6 +128,13 @@ export const COMMANDS: readonly CommandDefinition[] = [
 		summary: "Find text that is cut off, hidden or drawn over other text.",
 		flags: LAYOUT_FLAGS,
 		run: checkLayoutCommand,
+	},
+	{
+		words: ["agents"],
+		usage: "motio agents [dir]",
+		summary: "Write or update the notes for coding agents (AGENTS.md) in an existing project.",
+		flags: AGENTS_FLAGS,
+		run: agentsCommand,
 	},
 ];
 
