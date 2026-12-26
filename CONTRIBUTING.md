@@ -18,7 +18,8 @@ Every public package (every folder of `packages/` whose `package.json` is not pr
 1. `node tools/release/version.ts 0.2.0` sets the version of every public package and the `VERSION` that `@motiojs/core` reports. Commit it.
 2. `make check` is green.
 3. `git tag v0.2.0 && git push origin main v0.2.0`. The `release` workflow (`.github/workflows/release.yml`) runs the same jobs as `ci.yml` and stops if one fails, then `tools/release/publish.ts` packs every package with `pnpm pack`, checks each tarball (version, no `workspace:` or `link:` range left, LICENSE and NOTICE inside) and publishes it with `npm publish`, dependencies first.
-4. If the run fails halfway, fix the cause and run it again (re-run the job, or Actions > release > Run workflow on the tag with dry run off): versions already on npm are skipped.
+4. If npm answers E404 to the first package, its trusted publishers have expired: npm drops a new one that has not published within 2 days, and the first publish makes it permanent. `npm login`, `node tools/release/trust.ts --renew`, then re-run the failed job.
+5. If the run fails halfway, fix the cause and run it again (re-run the job, or Actions > release > Run workflow on the tag with dry run off): versions already on npm are skipped.
 
 A dry run packs and checks everything and runs `npm publish --dry-run`: Actions > release > Run workflow (dry run is the default), or `node tools/release/publish.ts --dry-run` locally. A prerelease version (`0.2.0-rc.1`) is published under the `next` dist-tag, never `latest`.
 

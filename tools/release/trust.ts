@@ -5,11 +5,15 @@
 // Needs npm 11.15.0 or later (`npm trust`) and an `npm login` session of an account that owns the
 // packages and has two-factor authentication on. Every `npm trust` request, reads included, needs
 // two-factor authentication; npm's website offers to skip it for the next 5 minutes, which covers
-// this script. The script asks for it once, interactively, before the loop; if the window ends
-// midway it stops, and running it again skips the packages already set up. A package that trusts
-// something else is reported and left alone, since npm keeps one trusted publisher per package.
+// this script. The script asks for it interactively before the loop, and again if the window ends
+// midway. A package that trusts something else is reported and left alone, since npm keeps one
+// trusted publisher per package.
 //
-// Usage: node tools/release/trust.ts [--dry-run]
+// npm drops a new trusted publisher that has not published within 2 days, without saying so when
+// it is listed: publishing then fails with E404. --renew revokes this workflow's and creates it
+// again; release within 2 days of it. The first publish makes it permanent.
+//
+// Usage: node tools/release/trust.ts [--renew] [--dry-run]
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -24,7 +28,7 @@ const PAUSE_MS = 2000;
 const WORKDIR = tmpdir();
 
 export type TrustState =
-	| { kind: "trusted" }
+	| { kind: "trusted"; ids: string[] }
 	| { kind: "none" }
 	| { kind: "conflict"; detail: string }
 	| { kind: "otp" }
@@ -39,7 +43,10 @@ export function trustState(code: number | null, stdout: string): TrustState {
 	}
 	if (text === "" || text === "[]" || text === "{}") return { kind: "none" };
 	if (text.includes(GITHUB_REPOSITORY) && text.includes(RELEASE_WORKFLOW))
-		return { kind: "trusted" };
+		return {
+			kind: "trusted",
+			ids: [...text.matchAll(/"id":\s*"([^"]+)"/g)].map((m) => m[1] ?? ""),
+		};
 	return { kind: "conflict", detail: text };
 }
 
@@ -77,7 +84,12 @@ function npm(args: readonly string[], interactive = false) {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function main() {
-	const { values } = parseArgs({ options: { "dry-run": { type: "boolean", default: false } } });
+	const { values } = parseArgs({
+		options: {
+			"dry-run": { type: "boolean", default: false },
+			renew: { type: "boolean", default: false },
+		},
+	});
 	const version = (await npm(["--version"])).stdout.trim();
 	if (!atLeast(version, MIN_NPM_FOR_TRUST)) {
 		throw new Error(
@@ -88,30 +100,56 @@ async function main() {
 	const first = packages[0]?.manifest.name;
 	if (first === undefined) throw new Error("No public package found.");
 
-	console.log(
-		"npm asks for two-factor authentication now. In the browser, approve it and tick the option to skip it for the next 5 minutes.",
-	);
-	const login = await npm(["trust", "list", first], true);
-	if (login.code !== 0) throw new Error(`npm trust list ${first} failed; nothing was changed.`);
+	const authenticate = async () => {
+		console.log(
+			"npm asks for two-factor authentication now. In the browser, approve it and tick the option to skip it for the next 5 minutes.",
+		);
+		const login = await npm(["trust", "list", first], true);
+		if (login.code !== 0) {
+			throw new Error(
+				`npm trust list ${first} failed. Run the script again: it goes on from what npm has.`,
+			);
+		}
+	};
+	/** Runs an npm command, asking for two-factor authentication again when the window has ended. */
+	const authenticated = async (args: readonly string[]) => {
+		await sleep(PAUSE_MS);
+		const result = await npm(args);
+		if (result.code === 0 || !`${result.stdout}${result.stderr}`.includes("EOTP")) return result;
+		await authenticate();
+		return npm(args);
+	};
+	await authenticate();
 
 	const failed: string[] = [];
 	const conflicting: string[] = [];
-	let windowEndedAt: string | undefined;
 	for (const pkg of packages) {
 		const name = pkg.manifest.name;
-		await sleep(PAUSE_MS);
-		const list = await npm(["trust", "list", name, "--json"]);
+		const list = await authenticated(["trust", "list", name, "--json"]);
 		const state = trustState(list.code, list.stdout);
 		if (state.kind === "otp") {
-			windowEndedAt = name;
-			break;
+			throw new Error(`npm still asks for two-factor authentication at ${name}. Run it again.`);
 		}
 		if (state.kind === "error") {
 			console.log(`failed   ${name}: could not read its trusted publishers\n${state.detail}`);
 			failed.push(name);
 			continue;
 		}
-		if (state.kind === "trusted") {
+		if (state.kind === "trusted" && values.renew) {
+			let revoked = true;
+			for (const id of state.ids) {
+				const args = ["trust", "revoke", name, `--id=${id}`];
+				if (values["dry-run"]) args.push("--dry-run");
+				const result = await authenticated(args);
+				if (result.code === 0) continue;
+				console.log(`failed   ${name}: could not revoke ${id}\n${result.stderr.trim()}`);
+				revoked = false;
+			}
+			if (!revoked) {
+				failed.push(name);
+				continue;
+			}
+		} else if (state.kind === "trusted") {
 			console.log(`skip     ${name} (already trusts ${GITHUB_REPOSITORY} ${RELEASE_WORKFLOW})`);
 			continue;
 		}
@@ -132,15 +170,10 @@ async function main() {
 			"--yes",
 		];
 		if (values["dry-run"]) args.push("--dry-run");
-		await sleep(PAUSE_MS);
-		const result = await npm(args);
+		const result = await authenticated(args);
 		if (result.code === 0) {
 			console.log(`trusted  ${name}${values["dry-run"] ? " (dry run)" : ""}`);
 			continue;
-		}
-		if (result.stderr.includes("EOTP")) {
-			windowEndedAt = name;
-			break;
 		}
 		console.log(`failed   ${name}\n${result.stderr.trim()}`);
 		failed.push(name);
@@ -148,11 +181,6 @@ async function main() {
 	if (conflicting.length > 0) {
 		console.log(
 			`\nLeft alone (npm trust list <name>, then npm trust revoke --id <id> <name> to replace): ${conflicting.join(", ")}`,
-		);
-	}
-	if (windowEndedAt !== undefined) {
-		throw new Error(
-			`The two-factor window ended at ${windowEndedAt}. Run the script again: packages already set up are skipped.`,
 		);
 	}
 	if (failed.length > 0)

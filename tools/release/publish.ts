@@ -264,9 +264,14 @@ async function main() {
 			console.log(`${dryRun ? "dry-run" : "publish"}  ${pkg.manifest.name}@${version}`);
 			const result = await run("npm", args, { cwd: work, env });
 			if (result.code !== 0) {
+				// npm answers "not found" to a workflow it does not trust, and says why only when verbose.
+				const untrusted =
+					ci && !process.env.NPM_TOKEN && result.stderr.includes("E404")
+						? " npm does not trust this workflow for the package: a trusted publisher expires when it has not published within 2 days. Run node tools/release/trust.ts --renew, then this job again (CONTRIBUTING.md)."
+						: "";
 				const done = published.length > 0 ? ` Published before it: ${published.join(", ")}.` : "";
 				throw new Error(
-					`npm publish ${pkg.manifest.name}@${version} failed (exit ${result.code}).${done} Run the release again to publish the rest.\n${result.stderr}`,
+					`npm publish ${pkg.manifest.name}@${version} failed (exit ${result.code}).${untrusted}${done} Run the release again to publish the rest.\n${result.stderr}`,
 				);
 			}
 			// npm's own summary of the tarball (`package size`, `unpacked size`, `total files`).

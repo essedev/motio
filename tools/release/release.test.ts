@@ -167,9 +167,9 @@ describe("trustState", () => {
 
 	it("recognises this repository's release workflow", () => {
 		const listed = JSON.stringify([
-			{ type: "github", repository: GITHUB_REPOSITORY, file: RELEASE_WORKFLOW },
+			{ id: "a1", type: "github", repository: GITHUB_REPOSITORY, file: RELEASE_WORKFLOW },
 		]);
-		expect(trustState(0, listed)).toEqual({ kind: "trusted" });
+		expect(trustState(0, listed)).toEqual({ kind: "trusted", ids: ["a1"] });
 	});
 
 	it("reports another publisher as a conflict", () => {

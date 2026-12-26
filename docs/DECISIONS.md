@@ -777,6 +777,8 @@ The author chose the GitHub repository `essedev/motio`, the site `https://motio.
 
 Done on 2026-12-03: the 37 packages are on npm at 0.1.0 (the last 11 waited a week for npm's rate limit on new packages), `pnpm create motio` from npm creates a project that renders, and every package trusts `release.yml`. `trust.ts` had to run npm outside the repository (its `devEngines` names pnpm, and npm refuses to run there) and to ask for two-factor authentication once, interactively: every `npm trust` request needs it, reads included, and the 5-minute skip window covers the loop. `NPM_PUBLISHED` is true and the clone route is described as the way to try unreleased changes.
 
+Found releasing 0.2.0 (2026-12-26): npm answered E404 for every package, because a new trusted publisher must publish within 2 days or it expires (npm's docs), and the one run after setting them up found every package on npm and published nothing. `trust.ts --renew` revokes and creates them again, and `publish.ts` names the cause.
+
 ## D-093 The published history without the D-067 code; the FFmpeg release's GPL setup reviewed (2026-11-26)
 
 - **History.** The code removed in D-067 was still in the published history, in the commit that added it with its tests. The history was rewritten to drop those eight files from that commit only: every other commit keeps its tree, `main` and the tag `ffmpeg-8.1.3-1` point to commits with the same trees as before, and the release archives are unchanged. Remotion's renders of its templates (D-054) were already absent from the published history. Commit hashes from before 2026-11-26 no longer exist on `main`.
