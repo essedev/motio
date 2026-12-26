@@ -28,6 +28,7 @@ import type { CliDeps, CommandContext, CommandResult } from "./context.js";
 import { EXIT, exitCodeFor, formatErrorLines, toErrorJson, usageError } from "./errors.js";
 import { type CliIo, Reporter } from "./io.js";
 import { loadDistributed, loadRenderer } from "./renderer-api.js";
+import { Shutdown } from "./shutdown.js";
 import { closest } from "./suggest.js";
 
 interface CommandDefinition {
@@ -213,6 +214,7 @@ export function unknownCommandError(argv: readonly string[]) {
 
 /** Default dependencies: the real renderer, bundler and FFmpeg. */
 export function defaultDeps(env: Record<string, string | undefined>): CliDeps {
+	const shutdown = new Shutdown();
 	let renderer: ReturnType<typeof loadRenderer> | undefined;
 	const getRenderer = () => {
 		renderer ??= loadRenderer();
@@ -245,17 +247,9 @@ export function defaultDeps(env: Record<string, string | undefined>): CliDeps {
 			};
 		},
 		onInterrupt: (handler) => {
-			process.once("SIGINT", handler);
-			return () => process.off("SIGINT", handler);
+			return shutdown.on(["SIGINT", "SIGTERM", "SIGHUP"], handler);
 		},
-		onTerminate: (handler) => {
-			process.once("SIGTERM", handler);
-			process.once("SIGHUP", handler);
-			return () => {
-				process.off("SIGTERM", handler);
-				process.off("SIGHUP", handler);
-			};
-		},
+		removeOnExit: (directory) => shutdown.removeOnExit(directory),
 	};
 }
 

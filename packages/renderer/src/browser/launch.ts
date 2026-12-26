@@ -1,4 +1,8 @@
 import type { ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { MotioError } from "../errors.js";
 import {
@@ -57,7 +61,24 @@ const live = new Set<ChildProcess>();
 /** Signals after which the browsers would outlive the process unless killed here. */
 const SIGNALS: readonly NodeJS.Signals[] = ["SIGTERM", "SIGINT", "SIGHUP"];
 
-/** Kills every live browser now, synchronously: the process is exiting. */
+/**
+ * Profile directories of the browsers launched here, until they are removed. Puppeteer's own
+ * temporary profile is removed only by a graceful close, so a killed browser left it behind.
+ */
+const profiles = new Set<string>();
+
+/** Removes a profile once its browser is gone; the exit handler removes what is still listed. */
+async function removeProfile(directory: string): Promise<void> {
+	// The browser's helper processes may still be writing for a moment: retried by `rm`.
+	await rm(directory, { recursive: true, force: true, maxRetries: 5 }).then(
+		() => profiles.delete(directory),
+		// Still listed: the exit handler tries again.
+		() => undefined,
+	);
+	uninstallWhenIdle();
+}
+
+/** Kills every live browser now, synchronously, and removes the profiles: the process is exiting. */
 function killLiveBrowsers(): void {
 	for (const proc of live) {
 		if (proc.pid === undefined) continue;
@@ -71,6 +92,14 @@ function killLiveBrowsers(): void {
 		}
 	}
 	live.clear();
+	for (const directory of profiles) {
+		try {
+			rmSync(directory, { recursive: true, force: true, maxRetries: 5 });
+		} catch {
+			// A leftover temporary directory must not change how the process exits.
+		}
+	}
+	profiles.clear();
 }
 
 /**
@@ -96,6 +125,10 @@ function installExitHandlers(): void {
 	for (const signal of SIGNALS) process.on(signal, onSignal);
 }
 
+function uninstallWhenIdle(): void {
+	if (live.size === 0 && profiles.size === 0) uninstallExitHandlers();
+}
+
 function uninstallExitHandlers(): void {
 	if (!handlersInstalled) return;
 	handlersInstalled = false;
@@ -114,7 +147,7 @@ export function trackBrowserProcess(proc: ChildProcess | null): void {
 	installExitHandlers();
 	proc.once("exit", () => {
 		live.delete(proc);
-		if (live.size === 0) uninstallExitHandlers();
+		uninstallWhenIdle();
 	});
 }
 
@@ -126,18 +159,24 @@ export function liveBrowserCount(): number {
 /** Launches one browser process with the determinism flags. */
 export async function launchBrowser(options: LaunchOptions): Promise<Browser> {
 	const args = launchArgs(options);
+	// Synchronous: a signal cannot arrive between creating the profile and registering it.
+	const userDataDir = mkdtempSync(join(tmpdir(), "motio-chrome-"));
+	profiles.add(userDataDir);
+	installExitHandlers();
 	let browser: Browser;
 	try {
 		browser = await puppeteer.launch({
 			executablePath: options.executablePath,
 			headless: options.chromiumOptions?.headless ?? true,
 			args,
+			userDataDir,
 			defaultViewport: null,
 			handleSIGINT: false,
 			handleSIGTERM: false,
 			handleSIGHUP: false,
 		});
 	} catch (err) {
+		await removeProfile(userDataDir);
 		throw new MotioError(
 			"E_BROWSER_LAUNCH",
 			`Could not start the browser at ${options.executablePath}: ${err instanceof Error ? err.message : String(err)}. Run "motio browser ensure" or check browserExecutable.`,
@@ -145,6 +184,12 @@ export async function launchBrowser(options: LaunchOptions): Promise<Browser> {
 			err,
 		);
 	}
-	trackBrowserProcess(browser.process());
+	const proc = browser.process();
+	trackBrowserProcess(proc);
+	if (proc && proc.exitCode === null && proc.signalCode === null) {
+		proc.once("exit", () => void removeProfile(userDataDir));
+	} else {
+		await removeProfile(userDataDir);
+	}
 	return browser;
 }

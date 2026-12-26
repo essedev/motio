@@ -10,6 +10,9 @@ export interface CliIo {
 	isTTY: boolean;
 }
 
+/** Least time between two progress lines outside a terminal. */
+const LOG_INTERVAL_MS = 5_000;
+
 const LEVELS: Record<LogLevel, number> = { trace: 0, verbose: 1, info: 2, warn: 3, error: 4 };
 
 /** A warning the renderer returns with a render result (`W_FONT_FALLBACK`, ...). */
@@ -44,12 +47,17 @@ export class Reporter {
 	readonly renderWarnings: RenderWarning[] = [];
 	private lastProgressLine = "";
 	private progressOpen = false;
+	/** When progress was last logged outside a terminal; the command's start until then. */
+	private lastLoggedAt: number;
 
 	constructor(
 		private readonly io: CliIo,
 		readonly json: boolean,
 		readonly logLevel: LogLevel = "info",
-	) {}
+		private readonly now: () => number = Date.now,
+	) {
+		this.lastLoggedAt = now();
+	}
 
 	private enabled(level: LogLevel): boolean {
 		return LEVELS[level] >= LEVELS[this.logLevel];
@@ -108,7 +116,7 @@ export class Reporter {
 
 	/**
 	 * Progress of a phase, `fraction` from 0 to 1. Rewrites one line on a terminal; elsewhere (CI
-	 * logs) prints a line every 10%.
+	 * logs, a coding agent) prints a line at most every 5 s, so a short command prints none.
 	 */
 	progress(label: string, fraction: number, detail = ""): void {
 		if (this.json || !this.enabled("info")) return;
@@ -118,10 +126,19 @@ export class Reporter {
 		if (this.io.isTTY) {
 			this.io.stderr(`\r\x1b[2K${line}`);
 			this.progressOpen = true;
-		} else if (percent === 100 || percent % 10 === 0) {
-			this.io.stderr(`${line}\n`);
+		} else {
+			const now = this.now();
+			if (now - this.lastLoggedAt >= LOG_INTERVAL_MS) {
+				this.io.stderr(`${line}\n`);
+				this.lastLoggedAt = now;
+			}
 		}
 		this.lastProgressLine = line;
+	}
+
+	/** Says that a long phase begins, where no progress line will be rewritten on a terminal. */
+	announce(message: string): void {
+		if (!this.io.isTTY) this.info(message);
 	}
 
 	/** Prints the final human-readable lines on stdout. */

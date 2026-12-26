@@ -15,7 +15,6 @@
 				"codec",
 				"renderedFrames",
 				"durationMs",
-				"serveUrl",
 				"warnings"
 			],
 			"properties": {
@@ -51,7 +50,8 @@
 					"description": "Time the whole command took, bundling and opening the browser included."
 				},
 				"serveUrl": {
-					"type": "string"
+					"type": "string",
+					"description": "The URL or bundle directory passed to the command. Absent when the command built a bundle itself: that one is temporary and already removed."
 				},
 				"ffmpeg": {
 					"type": "object",

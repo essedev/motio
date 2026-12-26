@@ -28,10 +28,8 @@ interface Started {
 	io: TestIo;
 	/** Resolves with the exit code once the command returned. */
 	done: Promise<number>;
-	/** Simulates Ctrl+C. */
+	/** Simulates Ctrl+C, or a termination signal. */
 	interrupt(): void;
-	/** Simulates SIGTERM. */
-	terminate(): void;
 	renderer: ReturnType<typeof fakeRenderer>;
 	bundles: string[];
 }
@@ -45,18 +43,11 @@ async function start(
 	const renderer = fakeRenderer();
 	const { bundler, bundles } = fakeBundler(bundlerOverrides);
 	let interrupt = () => {};
-	let terminate = () => {};
 	const deps = testDeps(renderer.renderer, bundler, {
 		onInterrupt: (handler) => {
 			interrupt = handler;
 			return () => {
 				interrupt = () => {};
-			};
-		},
-		onTerminate: (handler) => {
-			terminate = handler;
-			return () => {
-				terminate = () => {};
 			};
 		},
 	});
@@ -72,7 +63,6 @@ async function start(
 		io,
 		done,
 		interrupt: () => interrupt(),
-		terminate: () => terminate(),
 		renderer,
 		bundles,
 	};
@@ -134,13 +124,6 @@ describe("motio dev", () => {
 		});
 		flagged.interrupt();
 		await flagged.done;
-	});
-
-	it("also stops on a termination signal", async () => {
-		const started = await start([]);
-		started.terminate();
-		expect(await started.done).toBe(0);
-		expect(devServers.at(-1)?.closed).toBe(true);
 	});
 
 	it("prints the URL in human mode", async () => {

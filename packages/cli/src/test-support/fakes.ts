@@ -160,7 +160,7 @@ export function fakeBundler(overrides: Partial<BundlerApi> = {}): {
 	const bundles: string[] = [];
 	const bundler: BundlerApi = {
 		createBundle: async (options) => {
-			const serveUrl = mkdtempSync(join(tmpdir(), "motio-fake-bundle-"));
+			const serveUrl = options.outDir ?? mkdtempSync(join(tmpdir(), "motio-fake-bundle-"));
 			bundles.push(serveUrl);
 			options.onProgress?.(100);
 			return {

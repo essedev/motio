@@ -1,8 +1,7 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Concurrency } from "@motiojs/compat/config";
-import type { CommandContext } from "../context.js";
+import { type CommandContext, temporaryDirectory } from "../context.js";
 import { type RenderWarning, renderWarningsOf } from "../io.js";
 import type { Project } from "../project.js";
 import type { CanvasRegion, VideoConfig } from "../renderer-api.js";
@@ -35,8 +34,7 @@ export async function renderToFiles(
 	composition: VideoConfig,
 	options: RenderToFilesOptions,
 ): Promise<Map<number, string>> {
-	const directory = await mkdtemp(join(tmpdir(), "motio-frames-"));
-	ctx.cleanup.push(() => rm(directory, { recursive: true, force: true }));
+	const directory = temporaryDirectory(ctx, "motio-frames-");
 	const files = new Map<number, string>();
 	const renderer = await ctx.renderer();
 	const { cancelSignal, cancel } = renderer.makeCancelSignal();

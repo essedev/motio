@@ -1,5 +1,4 @@
 import { existsSync, statSync } from "node:fs";
-import { rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { BundleResult, MotioConfig } from "@motiojs/bundler";
 import { MotioError } from "@motiojs/compat";
@@ -11,7 +10,7 @@ import {
 	type ProjectConfig,
 	viteOverrideOf,
 } from "./config.js";
-import type { CommandContext } from "./context.js";
+import { type CommandContext, temporaryDirectory } from "./context.js";
 import { usageError } from "./errors.js";
 import { parseProps, resolvePath } from "./options.js";
 import type { DelayRenderPending, SessionOptions, VideoConfig } from "./renderer-api.js";
@@ -138,8 +137,11 @@ export async function openProject(
 				`No public/ in ${rootDir}: run from the project root or pass --public-dir.`,
 			);
 		}
+		// Created here, so it is removed also when a signal arrives while the bundle is built.
+		const outDir = temporaryDirectory(ctx, "motio-bundle-");
 		bundle = await ctx.bundler.createBundle({
 			entryPoint: entryPath ?? "",
+			outDir,
 			rootDir,
 			config,
 			envVariables: env.variables,
@@ -148,12 +150,10 @@ export async function openProject(
 			onProgress: (progress) => ctx.reporter.progress("Bundling", progress / 100),
 			onWarning: (message) => ctx.reporter.warn(message),
 		});
-		const outDir = bundle.serveUrl;
-		ctx.cleanup.push(() => rm(outDir, { recursive: true, force: true }));
 		ctx.reporter.verbose(
 			`Entry point ${bundle.entryPoint} (${bundle.entryPointReason === "common paths" ? "found in a common path" : `from the ${bundle.entryPointReason}`})`,
 		);
-		serveUrl = outDir;
+		serveUrl = bundle.serveUrl;
 	}
 
 	const session = buildSessionOptions(ctx, flags, {
@@ -191,13 +191,15 @@ export async function ensureBrowserWithProgress(
 ): Promise<void> {
 	if (session.browserExecutable) return;
 	const renderer = await ctx.renderer();
+	const label = "Downloading chrome-headless-shell (first run only)";
+	let announced = false;
 	const browser = await renderer.ensureBrowser({
-		onProgress: ({ downloadedBytes, totalBytes }) =>
-			ctx.reporter.progress(
-				"Downloading chrome-headless-shell (first run only)",
-				totalBytes > 0 ? downloadedBytes / totalBytes : 0,
-				totalBytes >= 1e6 ? `of ${Math.round(totalBytes / 1e6)} MB` : "",
-			),
+		onProgress: ({ downloadedBytes, totalBytes }) => {
+			const size = totalBytes >= 1e6 ? `of ${Math.round(totalBytes / 1e6)} MB` : "";
+			if (!announced) ctx.reporter.announce(size ? `${label}, ${size.slice(3)}` : label);
+			announced = true;
+			ctx.reporter.progress(label, totalBytes > 0 ? downloadedBytes / totalBytes : 0, size);
+		},
 	});
 	if (browser.downloaded) {
 		ctx.reporter.info(

@@ -307,7 +307,7 @@ export async function renderCommand(
 			renderedFrames,
 			durationMs,
 			totalMs,
-			serveUrl: project.serveUrl,
+			...(project.bundle ? {} : { serveUrl: project.serveUrl }),
 			ffmpeg: {
 				path: ffmpeg.ffmpeg,
 				version: ffmpegVersion,
@@ -403,7 +403,7 @@ async function renderSequence(
 			renderedFrames,
 			durationMs,
 			totalMs,
-			serveUrl: project.serveUrl,
+			...(project.bundle ? {} : { serveUrl: project.serveUrl }),
 		},
 		human: [
 			`Rendered ${renderedFrames} frames of ${composition.id} to ${options.output} in ${timing(totalMs, durationMs)}`,

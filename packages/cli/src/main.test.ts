@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { timing } from "./commands/render.js";
 import { pngSize } from "./frames/compare.js";
 import { decodePngs } from "./frames/ffmpeg.js";
+import { Reporter } from "./io.js";
 import { runCli } from "./main.js";
 import type { VideoConfig } from "./renderer-api.js";
 import {
@@ -413,7 +414,7 @@ describe("render", () => {
 		expect(code).toBe(0);
 		expect(calls.ensureBrowser).toHaveLength(1);
 		const stderr = io.err.join("");
-		expect(stderr).toContain("Downloading chrome-headless-shell (first run only) 50%");
+		expect(stderr).toContain("Downloading chrome-headless-shell (first run only)");
 		expect(stderr).toContain("Downloaded chrome-headless-shell 158.0.8127.36 to /cache/chrome");
 		const own = await run(["still", "Main", `--browser-executable=${process.execPath}`]);
 		expect(own.code).toBe(0);
@@ -954,34 +955,29 @@ describe("human output", () => {
 		expect(timing(1050, 1000)).toBe("1.1s");
 	});
 
-	it("prints render progress every 10% in logs, without an empty encoded count", async () => {
+	it("prints no progress for a short render outside a terminal", async () => {
 		const { renderer } = fakeRenderer();
 		renderer.renderMedia = async (o) => {
 			for (let i = 0; i <= 20; i++) {
-				o.onProgress?.({ renderedFrames: i, encodedFrames: i > 10 ? i - 10 : 0, progress: i / 20 });
+				o.onProgress?.({ renderedFrames: i, encodedFrames: 0, progress: i / 20 });
 			}
 			return {};
 		};
 		const io = testIo(cwd);
 		expect(await runCli(["render", "Main"], io, testDeps(renderer, fakeBundler().bundler))).toBe(0);
-		const lines = io.err
-			.join("")
-			.split("\n")
-			.filter((l) => l.startsWith("Rendering "));
-		expect(lines).toEqual([
-			"Rendering 0% (0 rendered)",
-			"Rendering 10% (2 rendered)",
-			"Rendering 20% (4 rendered)",
-			"Rendering 30% (6 rendered)",
-			"Rendering 40% (8 rendered)",
-			"Rendering 50% (10 rendered)",
-			"Rendering 60% (12 rendered, 2 encoded)",
-			"Rendering 70% (14 rendered, 4 encoded)",
-			"Rendering 80% (16 rendered, 6 encoded)",
-			"Rendering 90% (18 rendered, 8 encoded)",
-			"Rendering 100% (20 rendered, 10 encoded)",
-		]);
+		expect(io.err.join("")).not.toContain("Rendering ");
 		expect(io.out.join("")).toMatch(/^Rendered Main to .*Main\.mp4 in \d+\.\ds/);
+	});
+
+	it("logs progress at most every 5 s outside a terminal", () => {
+		const io = testIo(cwd);
+		let now = 0;
+		const reporter = new Reporter(io, false, "info", () => now);
+		for (let second = 0; second <= 12; second++) {
+			now = second * 1000;
+			reporter.progress("Rendering", second / 12, `(${second} rendered)`);
+		}
+		expect(io.err).toEqual(["Rendering 42% (5 rendered)\n", "Rendering 83% (10 rendered)\n"]);
 	});
 });
 

@@ -1,10 +1,7 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { DEFAULT_DEV_PORT, type DevLogLevel } from "@motiojs/bundler";
 import { Flags, parseCommandArgs } from "../args.js";
 import { loadProjectConfig, viteOverrideOf } from "../config.js";
-import type { CommandContext, CommandResult } from "../context.js";
+import { type CommandContext, type CommandResult, temporaryDirectory } from "../context.js";
 import { usageError } from "../errors.js";
 import { BASE_FLAGS, PROJECT_FLAGS } from "../flags.js";
 import { parseProps, resolvePath } from "../options.js";
@@ -48,15 +45,12 @@ export const DEV_FLAGS = {
 const DEV_HONOURED_SETTERS = new Set(["setStudioPort"]);
 
 /** Waits for Ctrl+C or a termination signal. */
-function waitForShutdown(ctx: CommandContext): Promise<string> {
+function waitForShutdown(ctx: CommandContext): Promise<void> {
 	return new Promise((resolve) => {
-		const stops: Array<() => void> = [];
-		const done = (signal: string) => () => {
-			for (const stop of stops) stop();
-			resolve(signal);
-		};
-		stops.push(ctx.onInterrupt(done("interrupt")));
-		if (ctx.onTerminate) stops.push(ctx.onTerminate(done("terminate")));
+		const stop = ctx.onInterrupt(() => {
+			stop();
+			resolve();
+		});
 	});
 }
 
@@ -106,8 +100,7 @@ export async function devCommand(
 	const publicDirFlag = flags.string("public-dir");
 	const publicDir = publicDirFlag ? resolvePath(ctx.io.cwd, publicDirFlag) : undefined;
 
-	const workDir = await mkdtemp(join(tmpdir(), "motio-dev-"));
-	ctx.cleanup.push(() => rm(workDir, { recursive: true, force: true }));
+	const workDir = temporaryDirectory(ctx, "motio-dev-");
 	// The page sends its props with each request, and each bundle has its own serve URL.
 	const {
 		serveUrl: _serveUrl,
@@ -192,7 +185,7 @@ export async function devCommand(
 		ctx.reporter.info("Press Ctrl+C to stop.");
 	}
 
-	const signal = await waitForShutdown(ctx);
-	ctx.reporter.verbose(`Stopping the dev server (${signal})`);
+	await waitForShutdown(ctx);
+	ctx.reporter.verbose("Stopping the dev server");
 	return { json: details, human: ["Stopped."], jsonPrinted: true };
 }

@@ -1,3 +1,7 @@
+import { mkdtempSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type {
 	createBundle,
 	loadConfig,
@@ -39,13 +43,16 @@ export interface CliDeps {
 	 * installed package whose build is not downloaded yet.
 	 */
 	resolveFfmpeg: (options?: ResolveFfmpegOptions) => Promise<ResolvedFfmpeg | null>;
-	/** Registers a handler for Ctrl+C; returns a function that unregisters it. */
+	/**
+	 * Registers a handler for Ctrl+C and termination signals (SIGTERM, SIGHUP), with which a
+	 * command cancels its work or shuts down; returns a function that unregisters it.
+	 */
 	onInterrupt: (handler: () => void) => () => void;
 	/**
-	 * Registers a handler for termination signals (SIGTERM, SIGHUP), used by long-running
-	 * commands such as `dev` to shut down cleanly; returns a function that unregisters it.
+	 * Has a temporary directory removed when the process exits, also on a signal; returns the
+	 * function that removes it now.
 	 */
-	onTerminate?: (handler: () => void) => () => void;
+	removeOnExit?: (directory: string) => () => Promise<void>;
 }
 
 export interface CommandContext extends CliDeps {
@@ -58,6 +65,16 @@ export interface CommandContext extends CliDeps {
 	 * about a missing file.
 	 */
 	projectHints: string[];
+}
+
+/** Creates a temporary directory removed when the command ends or the process is stopped. */
+export function temporaryDirectory(ctx: CommandContext, prefix: string): string {
+	// Synchronous: a signal cannot arrive between creating the directory and registering it.
+	const directory = mkdtempSync(join(tmpdir(), prefix));
+	ctx.cleanup.push(
+		ctx.removeOnExit?.(directory) ?? (() => rm(directory, { recursive: true, force: true })),
+	);
+	return directory;
 }
 
 /** What a command returns: the JSON result (without `ok`/`command`) and human lines. */
