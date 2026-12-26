@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -378,6 +378,54 @@ function resolveRuntime(rootDir: string, requested: string | undefined): string 
  * returns the details of the build. See {@link bundle} for the Remotion-compatible form.
  */
 export async function createBundle(options: BundleOptions): Promise<BundleResult> {
+	if (options.outDir) return buildBundle(options, resolve(options.outDir));
+	const outDir = await mkdtemp(join(tmpdir(), "motio-bundle-"));
+	try {
+		return await buildBundle(options, outDir);
+	} catch (error) {
+		// The caller never learns the path of a temporary directory when the build fails.
+		await rm(outDir, { recursive: true, force: true });
+		throw error;
+	}
+}
+
+/** Rolldown's message for a package that is not installed. */
+const UNRESOLVED_IMPORT = /failed to resolve import "([^"]+)" from "([^"]+)"/;
+
+/**
+ * The error of a failed build. A missing package is named with the command that installs it;
+ * Vite would suggest externalising it, which a page cannot use. Anything else keeps the
+ * bundler's message, code frame included, without the bundler's own stack.
+ */
+function bundleError(error: unknown, rootDir: string, entryPoint: string): MotioError {
+	// Rolldown colours its code frames; the message also goes to --json output and logs.
+	const text = stripVTControlCharacters(error instanceof Error ? error.message : String(error));
+	// The bundler reports real paths, which a symlinked project root does not match.
+	const name = (file: string) =>
+		[rootDir, realpathSync(rootDir)]
+			.map((root) => relative(root, file))
+			.find((path) => path !== "" && !path.startsWith("..")) ?? file;
+	const missing = UNRESOLVED_IMPORT.exec(text);
+	const specifier = missing?.[1] ?? "";
+	if (missing && /^(@[^/]+\/)?[\w-]/.test(specifier)) {
+		const packageName = specifier.split("/", specifier.startsWith("@") ? 2 : 1).join("/");
+		return new MotioError(
+			"E_BUNDLE",
+			`Bundling ${name(entryPoint)} failed: "${packageName}", imported by ${name(missing[2] as string)}, is not installed in this project. Install it, for example with: pnpm add ${packageName}`,
+			{ entryPoint, package: packageName },
+			{ cause: error },
+		);
+	}
+	const message = text.replace(/\n {4}at [^\n]+/g, "");
+	return new MotioError(
+		"E_BUNDLE",
+		`Bundling ${name(entryPoint)} failed: ${message}`,
+		{ entryPoint },
+		{ cause: error },
+	);
+}
+
+async function buildBundle(options: BundleOptions, outDir: string): Promise<BundleResult> {
 	assertNoWebpackOptions(options);
 	const warnings: string[] = [];
 	let lastProgress = -1;
@@ -398,7 +446,6 @@ export async function createBundle(options: BundleOptions): Promise<BundleResult
 	});
 	if (!options.ignoreRegisterRootWarning) await assertRegistersRoot(entry.path);
 
-	const outDir = resolve(options.outDir ?? (await mkdtemp(join(tmpdir(), "motio-bundle-"))));
 	assertSafeOutDir(outDir, rootDir, entry.path);
 	await emptyDirectory(outDir);
 
@@ -488,13 +535,7 @@ export async function createBundle(options: BundleOptions): Promise<BundleResult
 	try {
 		await build(viteConfig);
 	} catch (error) {
-		throw new MotioError(
-			"E_BUNDLE",
-			// Rolldown colours its code frames; the message also goes to --json output and logs.
-			`Bundling ${relative(rootDir, entry.path) || entry.path} failed: ${stripVTControlCharacters(error instanceof Error ? error.message : String(error))}`,
-			{ entryPoint: entry.path },
-			{ cause: error },
-		);
+		throw bundleError(error, rootDir, entry.path);
 	}
 	for (const message of warnings.slice(warningCountBefore)) options.onWarning?.(message);
 	report(100);

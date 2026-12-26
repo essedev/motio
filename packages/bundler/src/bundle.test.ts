@@ -1,10 +1,10 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { getConfigWarnings, resetConfig } from "@motiojs/compat/config";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type BundleOptions, bundle, createBundle } from "./bundle.js";
 import { loadRemotionConfig } from "./config-file.js";
 
@@ -254,6 +254,44 @@ describe("bundle errors", () => {
 				compat: { symbols: "off", aliases: { remotion: join(fixtures, "does-not-exist.js") } },
 			}),
 		).rejects.toMatchObject({ code: "E_BUNDLE" });
+	});
+
+	it("names a package that is not installed and how to install it", async () => {
+		const dir = await newOutDir();
+		const entry = join(dir, "index.tsx");
+		await writeFile(
+			entry,
+			'import { registerRoot } from "remotion";\nimport { fade } from "@motiojs/not-a-package/fade";\nregisterRoot(() => fade);\n',
+		);
+		const error = await bundle({
+			...testOptions({ entryPoint: entry }),
+			rootDir: dir,
+			outDir: await newOutDir(),
+			envVariables: {},
+		}).catch((caught: unknown) => caught as Error);
+		expect(error).toMatchObject({
+			code: "E_BUNDLE",
+			message:
+				'Bundling index.tsx failed: "@motiojs/not-a-package", imported by index.tsx, is not installed in this project. Install it, for example with: pnpm add @motiojs/not-a-package',
+		});
+	});
+
+	it("removes its temporary directory when the build fails", async () => {
+		const parent = await newOutDir();
+		vi.stubEnv("TMPDIR", parent);
+		try {
+			await expect(
+				bundle({
+					...testOptions({ entryPoint: "src/index.ts" }),
+					rootDir: root,
+					envVariables: {},
+					compat: { symbols: "off", aliases: { remotion: join(fixtures, "does-not-exist.js") } },
+				}),
+			).rejects.toMatchObject({ code: "E_BUNDLE" });
+			expect(readdirSync(parent).filter((name) => name.startsWith("motio-bundle-"))).toEqual([]);
+		} finally {
+			vi.unstubAllEnvs();
+		}
 	});
 
 	it("reports a missing export without terminal colour codes", async () => {
