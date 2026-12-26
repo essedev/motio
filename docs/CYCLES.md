@@ -10,6 +10,7 @@ Progress log, newest first. One entry per unit of work: what changed, what was m
 - For coding agents (D-096): `motio check layout` and `motio agents`.
 - CI, which only existed for releases: lint, tests, site and a render from the packed packages on every pull request; the integration suite every night in the pinned image. Tests take the browser from the pin instead of a macOS path, and the Rive ones no longer need the network.
 - Updates: Chrome 159, alone and compared frame by frame (D-097); Vite 8.4, puppeteer-core 26, TypeScript 7.1, FFmpeg 8.1.4; Node 22.12 is the minimum, as those packages ask.
+- Released on 2026-12-26, the first release published by the workflow: npm's trusted publishers had expired unused and were renewed (D-092).
 - Next: M4's remaining differences, the cloud adapters of M5 when there is a use case, a trademark review before promoting the project.
 
 ## 2026-11-24/25: brand, site and promo; `motio.config.ts`; virtual time; M4 on Remocn and snapcn
