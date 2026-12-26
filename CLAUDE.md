@@ -32,7 +32,7 @@ Read first: `docs/ARCHITECTURE.md` (design and frame protocol), `docs/ROADMAP.md
 
 ## Gotchas
 
-- `chrome-headless-shell` is pinned (158.0.8127.36) and cached in `~/.cache/motio/browsers`.
+- `chrome-headless-shell` is pinned (159.0.8154.112) and cached in `~/.cache/motio/browsers`.
 - React must be deduplicated in user bundles (`resolve.dedupe`), or aliased packages load a second React.
 - FFmpeg resolution: the `ffmpegExecutable` option, `MOTIO_FFMPEG`, `ffmpeg.executable` of `motio.config.ts`, `@motiojs/ffmpeg` if installed, `PATH` (also when the package cannot download its build, with `W_FFMPEG_FALLBACK`). The renderer only knows the option and the variable (`ffmpeg-resolve.ts`); the CLI passes the config's value as the option only when `MOTIO_FFMPEG` is unset (`packages/cli/src/ffmpeg.ts`), and `loadConfig()` layers the variable over the file. The package is found by walking `node_modules`, never `require.resolve`: `pnpm exec` sets `NODE_PATH` to the hoisted store, where this workspace's own `@motiojs/ffmpeg` is visible.
 - `tools/ffmpeg-build/` builds the GPL FFmpeg archives (not part of `make check`); archives go to its ignored `out/`, never into git. Do not edit `build.sh` while a build runs: `sh` reads it as it goes.

@@ -137,12 +137,12 @@ export function fakeRenderer(
 		async ensureBrowser(o) {
 			record("ensureBrowser", o ?? {});
 			o?.onProgress?.({ downloadedBytes: 5, totalBytes: 10 });
-			return { executablePath: "/cache/chrome", version: "158.0.8127.36", downloaded: true };
+			return { executablePath: "/cache/chrome", version: "159.0.8154.112", downloaded: true };
 		},
 		makeCancelSignal() {
 			return { cancelSignal: { fake: true }, cancel: () => record("cancel", {}) };
 		},
-		CHROME_VERSION: "158.0.8127.36",
+		CHROME_VERSION: "159.0.8154.112",
 		defaultBrowserCacheDir: () => join(tmpdir(), "motio-no-browser-cache"),
 	};
 	const distributed: DistributedApi = {

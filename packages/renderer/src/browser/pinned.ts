@@ -1,5 +1,5 @@
 /** Pinned `chrome-headless-shell` build from Chrome for Testing. */
-export const CHROME_VERSION = "158.0.8127.36";
+export const CHROME_VERSION = "159.0.8154.112";
 
 /**
  * SHA-256 of each Chrome for Testing archive of the pinned build, computed when the pin was set
@@ -7,10 +7,10 @@ export const CHROME_VERSION = "158.0.8127.36";
  * is not a supported render platform.
  */
 export const CHROME_ARCHIVE_SHA256: Readonly<Record<ChromePlatform, string>> = {
-	"mac-arm64": "c24d40a3786322ff3a5e3ac6eed162226cbaf07ebe468715407827226b0f8897",
-	"mac-x64": "e0c5d07d8f5bcc5bdd5ef370e7daf3770856b585fcc9eecf441c7e3bb2e3d1cf",
-	linux64: "2d3a23017323c54fd457a678e4351f895c4076d8050e39d5aa6247f93448b73a",
-	"linux-arm64": "176ee5c55486c22de43128871189061365ea28e881fc96016fd18e7cb59437c8",
+	"mac-arm64": "8f64b835cbc04ab0a6f6cf014fcf5b1acd97bc386045e96d5e3d8fddc9714a54",
+	"mac-x64": "07deeee4d25bd2e561f7c5c215dd777e0d691f2088956f73d473323a8d3075a8",
+	linux64: "698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802",
+	"linux-arm64": "c9133d3f2ab193c266b6b5611e65d30813c8168896e15d00440df4030757bd00",
 };
 
 /** Chrome for Testing platform names supported for rendering. */

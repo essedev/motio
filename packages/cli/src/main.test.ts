@@ -415,7 +415,7 @@ describe("render", () => {
 		expect(calls.ensureBrowser).toHaveLength(1);
 		const stderr = io.err.join("");
 		expect(stderr).toContain("Downloading chrome-headless-shell (first run only)");
-		expect(stderr).toContain("Downloaded chrome-headless-shell 158.0.8127.36 to /cache/chrome");
+		expect(stderr).toContain("Downloaded chrome-headless-shell 159.0.8154.112 to /cache/chrome");
 		const own = await run(["still", "Main", `--browser-executable=${process.execPath}`]);
 		expect(own.code).toBe(0);
 		expect(own.calls.ensureBrowser).toBeUndefined();
