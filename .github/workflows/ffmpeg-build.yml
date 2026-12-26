@@ -18,7 +18,7 @@ jobs:
   sources:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fetch and verify the pinned sources
         run: tools/ffmpeg-build/fetch-sources.sh sources
       - name: Check FFmpeg's release signature
@@ -29,7 +29,7 @@ jobs:
           gpg --status-fd 1 --verify sources/ffmpeg.asc "sources/ffmpeg-${FFMPEG_VERSION}.tar.xz" \
             | grep -q "VALIDSIG FCF986EA15E6E293A5644F10B4322F04D67658D8"
           rm sources/ffmpeg.asc
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sources
           path: |
@@ -49,14 +49,14 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sources
           path: sources
       - name: Build in the pinned Alpine image
         run: tools/ffmpeg-build/build-linux.sh ${{ matrix.arch }} sources out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: archive-linux-${{ matrix.arch }}
           path: out/*.tar.gz
@@ -70,8 +70,8 @@ jobs:
         target: [arm64, x86_64]
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sources
           path: sources
@@ -82,7 +82,7 @@ jobs:
         run: sudo softwareupdate --install-rosetta --agree-to-license
       - name: Build
         run: TARGET_ARCH=${{ matrix.target }} tools/ffmpeg-build/build.sh sources work out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: archive-macos-${{ matrix.target }}
           path: out/*.tar.gz
@@ -95,8 +95,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Assemble the release

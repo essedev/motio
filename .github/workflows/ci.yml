@@ -1,0 +1,53 @@
+# Every push to main and every pull request: lint, build, the site with its link check, the unit
+# tests, and a real render on Linux from the packages a release would publish (tools/smoke). The
+# release workflow runs the same jobs before it publishes. The integration suite runs in
+# integration.yml.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm exec vitest run --project unit --project core-dom
+      - run: pnpm site:check
+
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Node line the packages support, and the current one.
+        node: ["22", "26"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Ubuntu 24.04 blocks the user namespaces of Chrome's sandbox; the runner is the boundary.
+      MOTIO_CHROME_NO_SANDBOX: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/motio/browsers
+          key: chrome-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/renderer/src/browser/pinned.ts') }}
+      - run: pnpm build
+      - run: node tools/smoke/smoke.ts

@@ -60,6 +60,10 @@ promo: ## Render the promotional material into promo/out; refreshes the OG card 
 test-integration: ## Run integration tests (real Chrome and FFmpeg, serial)
 	pnpm test:integration
 
+smoke: ## Create a project from the packed packages and render it, as a new user would (about a minute)
+	pnpm build
+	node tools/smoke/smoke.ts
+
 bench: ## Throughput benchmark against the pinned Remotion (ROADMAP, Performance)
 	pnpm --dir tools/oracle-render install --frozen-lockfile
 	pnpm --dir tools/benchmark typecheck

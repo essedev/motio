@@ -1,0 +1,39 @@
+# The integration suite (real Chrome and FFmpeg) in the pinned Linux image, every night, by hand,
+# and when a pull request changes what it runs in. Too slow for every push: ci.yml renders there.
+name: integration
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - docker/**
+      - .github/workflows/integration.yml
+      - packages/renderer/src/browser/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t motio-env docker/
+      # The image runs as its own user, which must be able to write into the checkout.
+      - run: sudo chown -R 1000:1000 .
+      - name: Integration tests, shard ${{ matrix.shard }} of 4
+        run: >
+          docker run --rm --shm-size=1g -e CI=true -v "$PWD:/work" -w /work motio-env bash -lc
+          'pnpm install --frozen-lockfile && pnpm build &&
+          pnpm vitest run --project integration --shard=${{ matrix.shard }}/4'

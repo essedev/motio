@@ -1,0 +1,36 @@
+# Node, the pnpm the repository declares, FFmpeg and the dependencies, for every workflow that
+# builds or tests the workspace.
+name: Set up the workspace
+description: Installs Node, pnpm, FFmpeg and the dependencies
+
+inputs:
+  node-version:
+    description: Node version
+    default: "24"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        registry-url: https://registry.npmjs.org
+
+    # The version the repository declares in devEngines.packageManager.
+    - name: Install pnpm
+      shell: bash
+      run: |
+        PNPM_RANGE=$(node -p "require('./package.json').devEngines.packageManager.version")
+        npm install -g "pnpm@${PNPM_RANGE}"
+        pnpm --version
+
+    # Motio runs FFmpeg from PATH, as on a user's machine; the runners have none.
+    - name: Install FFmpeg
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = macOS ]; then brew install ffmpeg
+        else sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; fi
+        ffmpeg -hide_banner -version | head -1
+
+    - shell: bash
+      run: pnpm install --frozen-lockfile
