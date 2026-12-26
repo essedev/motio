@@ -29,14 +29,14 @@ Both builds have every encoder in the table below. Distributions differ in versi
 
 ## The pinned FFmpeg
 
-`@motiojs/ffmpeg` makes every render use the same FFmpeg 8.1.3 build on every machine of a platform (macOS and Linux, arm64 and x64; not Windows yet), with every encoder Motio uses: downloaded on first use into `~/.cache/motio/ffmpeg`, checked against a SHA-256 written in the package, and never downloaded again. It is meant for CI and render servers, where the system FFmpeg is old, missing or different from your machine's.
+`@motiojs/ffmpeg` makes every render use the same FFmpeg 8.1.4 build on every machine of a platform (macOS and Linux, arm64 and x64; not Windows yet), with every encoder Motio uses: downloaded on first use into `~/.cache/motio/ffmpeg`, checked against a SHA-256 written in the package, and never downloaded again. It is meant for CI and render servers, where the system FFmpeg is old, missing or different from your machine's.
 
 ```bash
 pnpm add -D @motiojs/ffmpeg
 motio ffmpeg ensure        # optional: download now instead of on the first render
 ```
 
-The binaries are GPL-licensed builds of FFmpeg, published with their exact sources and build scripts in [a GitHub release](https://github.com/essedev/motio/releases/tag/ffmpeg-8.1.3-1). Motio runs them as a separate program, so they do not change the licence of your project or of your videos; if you redistribute the binaries yourself (inside a container image, for example), the GPL's conditions for distributing them apply. The [package README](../../packages/ffmpeg/README.md) has the details and the source of every library.
+The binaries are GPL-licensed builds of FFmpeg, published with their exact sources and build scripts in [a GitHub release](https://github.com/essedev/motio/releases/tag/ffmpeg-8.1.4-1). Motio runs them as a separate program, so they do not change the licence of your project or of your videos; if you redistribute the binaries yourself (inside a container image, for example), the GPL's conditions for distributing them apply. The [package README](../../packages/ffmpeg/README.md) has the details and the source of every library.
 
 ## Codecs
 

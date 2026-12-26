@@ -5,7 +5,7 @@
  */
 
 /** FFmpeg release the archives contain. */
-export const FFMPEG_VERSION = "8.1.3";
+export const FFMPEG_VERSION = "8.1.4";
 
 /** Build number of this set of archives; a rebuild of the same FFmpeg increments it. */
 export const FFMPEG_BUILD = 1;
@@ -48,23 +48,23 @@ export interface FfmpegArchive {
 export const FFMPEG_ARCHIVES: Readonly<Record<FfmpegPlatform, FfmpegArchive | null>> = {
 	"darwin-arm64": {
 		file: `ffmpeg-${FFMPEG_VERSION}-${FFMPEG_BUILD}-darwin-arm64.tar.gz`,
-		sha256: "1f43f428f24bdcbf5e3f33bec7753543a692b4bc3e05fb04cb1fba0cf8d4354f",
-		size: 34_218_748,
+		sha256: "ca950809952b863aa51565f046f1978497fdbe205c6901a4ecd0be8b1bef2f69",
+		size: 34_274_963,
 	},
 	"darwin-x64": {
 		file: `ffmpeg-${FFMPEG_VERSION}-${FFMPEG_BUILD}-darwin-x64.tar.gz`,
-		sha256: "bc17d7b1e9cdfdfe4191c7052b96caa3e64c7fd621735342324556e8fd26f57c",
-		size: 39_219_429,
+		sha256: "a4c20ab66df8b973f0ce2fe7f1100d777b38cd1634a679d46da9a7cc13294d70",
+		size: 39_282_002,
 	},
 	"linux-arm64": {
 		file: `ffmpeg-${FFMPEG_VERSION}-${FFMPEG_BUILD}-linux-arm64.tar.gz`,
-		sha256: "858d3009ee9ed8e3aad03b18d1cd454482b1e61974816a733892b0a04aebb98a",
-		size: 42_967_034,
+		sha256: "847189f3d22239026dd350bd8ca525d19b69ee4c137fbcbff4f49cdc61ff5673",
+		size: 43_037_494,
 	},
 	"linux-x64": {
 		file: `ffmpeg-${FFMPEG_VERSION}-${FFMPEG_BUILD}-linux-x64.tar.gz`,
-		sha256: "d1ee419e3f0d305e9f92ca666bf34e985a83dbed88c0daee34761a664ef56355",
-		size: 46_869_469,
+		sha256: "3c62f91bd64fe42def9bf0653d1f6d1b8d326065faba7195a23a2397545c8e39",
+		size: 46_938_749,
 	},
 	"win32-x64": null,
 };

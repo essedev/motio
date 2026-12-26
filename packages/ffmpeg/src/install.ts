@@ -50,7 +50,7 @@ export interface InstalledFfmpeg {
 	ffmpeg: string;
 	/** Absolute path of `ffprobe`. */
 	ffprobe: string;
-	/** FFmpeg release, e.g. `8.1.3`. */
+	/** FFmpeg release, e.g. `8.1.4`. */
 	version: string;
 	build: number;
 	platform: FfmpegPlatform;

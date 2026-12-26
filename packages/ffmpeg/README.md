@@ -11,7 +11,7 @@ Without this package, Motio uses the FFmpeg on your `PATH`, as before.
 
 ## What you get
 
-FFmpeg 8.1.3 built from source by the scripts in [`tools/ffmpeg-build/`](https://github.com/essedev/motio/tree/main/tools/ffmpeg-build), with:
+FFmpeg 8.1.4 built from source by the scripts in [`tools/ffmpeg-build/`](https://github.com/essedev/motio/tree/main/tools/ffmpeg-build), with:
 
 - video: libx264 (H.264), libx265 (H.265, 8- and 10-bit), SVT-AV1 (AV1), libvpx (VP8, VP9), ProRes, GIF, PNG, MJPEG; dav1d to decode AV1;
 - audio: AAC (FFmpeg's own), LAME (MP3), Opus, PCM;
@@ -72,7 +72,7 @@ const installed = await findFfmpeg(); // never downloads; null when not installe
 
 Errors are `FfmpegError` instances with a stable `code`: `E_FFMPEG_UNSUPPORTED_PLATFORM`, `E_FFMPEG_DOWNLOAD`, `E_FFMPEG_DIGEST`, `E_FFMPEG_VERIFY`.
 
-A mirror only needs the archive files of the release under one URL: `MOTIO_FFMPEG_BASE_URL=https://mirror.example/ffmpeg` downloads `https://mirror.example/ffmpeg/ffmpeg-8.1.3-1-linux-x64.tar.gz`, and the pinned digest still applies.
+A mirror only needs the archive files of the release under one URL: `MOTIO_FFMPEG_BASE_URL=https://mirror.example/ffmpeg` downloads `https://mirror.example/ffmpeg/ffmpeg-8.1.4-1-linux-x64.tar.gz`, and the pinned digest still applies.
 
 ## Licences
 
