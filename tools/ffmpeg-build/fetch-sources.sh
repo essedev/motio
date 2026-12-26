@@ -13,6 +13,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 dest=${1:?usage: fetch-sources.sh DEST}
 mkdir -p "$dest"
 dest=$(cd "$dest" && pwd)
+. "$here/build.env"
 
 sha256() {
 	if command -v sha256sum >/dev/null 2>&1; then
@@ -27,7 +28,12 @@ fetch_tar() {
 	file="$dest/$(basename "$url")"
 	if [ ! -f "$file" ] || [ "$(sha256 "$file")" != "$digest" ]; then
 		echo "fetch $name $version: $url"
-		curl -fsSL --retry 3 -o "$file.part" "$url"
+		if ! curl -fsSL --connect-timeout 20 --retry 3 -o "$file.part" "$url"; then
+			# A site that is down must not stop a build: the previous release carries the same
+			# tarballs. The digest below decides whether the copy is good.
+			echo "fetch $name $version: $SOURCES_MIRROR/$(basename "$url")"
+			curl -fsSL --connect-timeout 20 --retry 3 -o "$file.part" "$SOURCES_MIRROR/$(basename "$url")"
+		fi
 		mv "$file.part" "$file"
 	fi
 	actual=$(sha256 "$file")
